@@ -24,7 +24,7 @@ impl Store {
         s.vault=next; Ok(())
     }
 }
-#[tauri::command] fn status(store:State<Store>)->R<(bool,bool)>{let g=store.inner.lock().map_err(|_|"locked")?;Ok((store.path.exists(),g.is_some()))}
+#[tauri::command] fn status(store:State<Store>)->R<(bool,bool)>{let mut g=store.inner.lock().map_err(|_|"locked")?;if g.as_ref().is_some_and(|s|s.last.elapsed()>=Duration::from_secs(300)){*g=None;}Ok((store.path.exists(),g.is_some()))}
 #[tauri::command] fn create_vault(store:State<Store>,password:String)->R<()>{
     let p=Zeroizing::new(password);if p.chars().count()<12{return Err("short_password".into());}
     let mut g=store.inner.lock().map_err(|_|"locked")?; if store.path.exists(){return Err("already_exists".into());}
@@ -114,7 +114,7 @@ fn code(secret:&str,now:u64)->R<String>{
 fn main(){
     tauri::Builder::default().plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_clipboard_manager::init())
         .setup(|app|{
-            let dir=app.path().app_data_dir()?;fs::create_dir_all(&dir)?;
+            let dir=app.path().app_data_dir()?;fs::create_dir_all(&dir)?; #[cfg(unix)] {use std::os::unix::fs::PermissionsExt;fs::set_permissions(&dir,fs::Permissions::from_mode(0o700))?;}
             let file=OpenOptions::new().read(true).write(true).create(true).truncate(false).open(dir.join("vault.lock"))?;
             file.try_lock_exclusive()?;
             app.manage(Store{path:dir.join("vault.dadopass"),inner:Mutex::new(None),_lock:file});
