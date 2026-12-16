@@ -1,0 +1,12 @@
+{
+  "identifier": "main",
+  "description": "Only the local app window and native file chooser",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "dialog:allow-open",
+    "dialog:allow-save"
+  ]
+}
