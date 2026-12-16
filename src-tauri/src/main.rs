@@ -15,7 +15,7 @@ struct Store { path:PathBuf, inner:Mutex<Option<Session>>, _lock:File }
 impl Store {
     fn with<T>(&self,f:impl FnOnce(&mut Session)->R<T>)->R<T>{
         let mut g=self.inner.lock().map_err(|_|"locked")?;
-        if g.as_ref().is_some_and(|s|s.last.elapsed()>=Duration::from_secs(300)){*g=None;}
+        if g.as_ref().is_some_and(|s|s.last.elapsed()>=Duration::from_secs(300)){return Err("locked".into());}
         let s=g.as_mut().ok_or("locked")?;
         s.last=Instant::now(); f(s)
     }

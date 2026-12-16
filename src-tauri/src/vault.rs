@@ -10,17 +10,15 @@ pub type R<T> = Result<T, String>;
 const MAGIC: &[u8; 8] = b"DADOP001";
 const LIMIT: u64 = 64 * 1024 * 1024;
 #[derive(Clone, Debug, Default, Serialize, Deserialize, Zeroize, ZeroizeOnDrop)]
-#[serde(default)]
 pub struct Entry {
-    pub id: String, pub title: String, pub kind: String, pub username: String,
-    pub password: String, pub url: String, pub notes: String, pub folder: String,
-    pub tags: String, pub totp: String, pub favorite: bool, pub deleted: bool,
-    pub created: u64, pub updated: u64, pub history: Vec<String>,
-    pub fields: Vec<(String, String)>,
+    #[serde(default)] pub id: String, #[serde(default)] pub title: String, #[serde(default)] pub kind: String, #[serde(default)] pub username: String,
+    #[serde(default)] pub password: String, #[serde(default)] pub url: String, #[serde(default)] pub notes: String, #[serde(default)] pub folder: String,
+    #[serde(default)] pub tags: String, #[serde(default)] pub totp: String, #[serde(default)] pub favorite: bool, #[serde(default)] pub deleted: bool,
+    #[serde(default)] pub created: u64, #[serde(default)] pub updated: u64, #[serde(default)] pub history: Vec<String>,
+    #[serde(default)] pub fields: Vec<(String, String)>,
 }
 #[derive(Clone, Default, Serialize, Deserialize, Zeroize, ZeroizeOnDrop)]
-#[serde(default)]
-pub struct Vault { pub entries: Vec<Entry>, pub folders: Vec<String> }
+pub struct Vault { #[serde(default)] pub entries: Vec<Entry>, #[serde(default)] pub folders: Vec<String> }
 #[derive(Serialize)]
 pub struct Summary { pub id: String, pub title: String, pub kind: String, pub username: String, pub url: String, pub folder: String, pub tags: String, pub favorite: bool, pub deleted: bool, pub updated: u64 }
 impl From<&Entry> for Summary {
@@ -80,7 +78,7 @@ pub fn import_csv(bytes:&[u8])->R<Vec<Entry>> {
         let get=|names:&[&str]|index(names).and_then(|i|row.get(i)).unwrap_or("").to_string();
         let url=get(&["url","login_uri","website"]);
         let mut title=get(&["name","title"]); if title.is_empty(){title=url.clone();} if title.is_empty(){title="Imported".into();}
-        entries.push(Entry{id:id(),title,kind:"login".into(),username:get(&["username","login_username"]),password:get(&["password","login_password"]),url,notes:get(&["notes","note"]),folder:get(&["folder"]),totp:get(&["login_totp","totp"]),created:now(),updated:now(),..Default::default()});
+        let mut e=Entry::default();e.id=id();e.title=title;e.kind="login".into();e.username=get(&["username","login_username"]);e.password=get(&["password","login_password"]);e.url=url;e.notes=get(&["notes","note"]);e.folder=get(&["folder"]);e.totp=get(&["login_totp","totp"]);e.created=now();e.updated=now();entries.push(e);
         if entries.len()>100000{return Err("file_too_large".into());}
     } Ok(entries)
 }
@@ -89,7 +87,7 @@ mod tests {
     use super::*;
     #[test] fn authenticated_roundtrip() {
         let s=salt();let k=derive("long test passphrase",&s).unwrap();
-        let v=Vault{entries:vec![Entry{password:"secret".into(),title:"test".into(),..Default::default()}],folders:vec![]};
+        let mut e=Entry::default();e.password="secret".into();e.title="test".into();let v=Vault{entries:vec![e],folders:vec![]};
         let b=seal(&v,&k,&s).unwrap(); assert!(!b.windows(6).any(|w|w==b"secret"));
         assert_eq!(unseal(&b,"long test passphrase").unwrap().0.entries[0].password,"secret");
         assert!(unseal(&b,"wrong").is_err()); let mut tampered=b;let n=tampered.len()-1;tampered[n]^=1;assert!(unseal(&tampered,"long test passphrase").is_err());
