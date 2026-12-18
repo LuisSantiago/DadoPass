@@ -20,3 +20,5 @@
 .suite-trigger .spinning{animation:suite-spin 1s linear infinite}@keyframes suite-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.suite-trigger .spinning{animation:none}}
 
 .suite-dialog::backdrop{background:#0008}.suite-mini-progress{display:inline-block;width:38px;flex-shrink:0;height:3px}.suite-dialog{max-width:calc(100vw - 32px);max-height:85vh;margin:auto;}
+
+.pass-suite-slot{position:fixed;right:14px;bottom:14px;z-index:10;display:flex;align-items:center;gap:6px}.pass-suite-slot.pass-suite-unlocked{top:12px;bottom:auto;right:12px}.app>header{padding-right:84px}.pass-suite-slot:has(.suite-dialog[open]){z-index:5000}
