@@ -9,20 +9,23 @@ use uuid::Uuid;
 pub type R<T> = Result<T, String>;
 const MAGIC: &[u8; 8] = b"DADOP001";
 const LIMIT: u64 = 64 * 1024 * 1024;
-#[derive(Clone, Debug, Default, Serialize, Deserialize, Zeroize, ZeroizeOnDrop)]
+#[derive(Clone,Default,PartialEq,Serialize,Deserialize,Zeroize,ZeroizeOnDrop)]
+pub struct Attachment {pub id:String,pub name:String,pub size:u64,#[serde(default)]pub data:String}
+#[derive(Clone, Default, Serialize, Deserialize, Zeroize, ZeroizeOnDrop)]
 pub struct Entry {
     #[serde(default)] pub id: String, #[serde(default)] pub title: String, #[serde(default)] pub kind: String, #[serde(default)] pub username: String,
     #[serde(default)] pub password: String, #[serde(default)] pub url: String, #[serde(default)] pub notes: String, #[serde(default)] pub folder: String,
     #[serde(default)] pub tags: String, #[serde(default)] pub totp: String, #[serde(default)] pub favorite: bool, #[serde(default)] pub deleted: bool,
     #[serde(default)] pub created: u64, #[serde(default)] pub updated: u64, #[serde(default)] pub history: Vec<String>,
     #[serde(default)] pub fields: Vec<(String, String)>,
+    #[serde(default)] pub expiry:String, #[serde(default)] pub attachments:Vec<Attachment>,
 }
 #[derive(Clone, Default, Serialize, Deserialize, Zeroize, ZeroizeOnDrop)]
 pub struct Vault { #[serde(default)] pub entries: Vec<Entry>, #[serde(default)] pub folders: Vec<String> }
 #[derive(Serialize)]
-pub struct Summary { pub id: String, pub title: String, pub kind: String, pub username: String, pub url: String, pub folder: String, pub tags: String, pub favorite: bool, pub deleted: bool, pub updated: u64 }
+pub struct Summary { pub id: String, pub title: String, pub kind: String, pub username: String, pub url: String, pub folder: String, pub tags: String, pub favorite: bool, pub deleted: bool, pub updated: u64, pub expiry:String }
 impl From<&Entry> for Summary {
-    fn from(e: &Entry) -> Self { Self { id:e.id.clone(),title:e.title.clone(),kind:e.kind.clone(),username:e.username.clone(),url:e.url.clone(),folder:e.folder.clone(),tags:e.tags.clone(),favorite:e.favorite,deleted:e.deleted,updated:e.updated } }
+    fn from(e: &Entry) -> Self { Self { id:e.id.clone(),title:e.title.clone(),kind:e.kind.clone(),username:e.username.clone(),url:e.url.clone(),folder:e.folder.clone(),tags:e.tags.clone(),favorite:e.favorite,deleted:e.deleted,updated:e.updated,expiry:e.expiry.clone() } }
 }
 pub fn now() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs() }
 pub fn id() -> String { Uuid::new_v4().to_string() }
@@ -81,9 +84,9 @@ pub fn import_csv(bytes:&[u8])->R<Vec<Entry>> {
     for row in reader.records(){
         let row=row.map_err(|_|"invalid_file")?;
         let get=|names:&[&str]|index(names).and_then(|i|row.get(i)).unwrap_or("").to_string();
-        let url=get(&["url","login_uri","website"]);
+        let url=get(&["url","login_uri","website","web site","web_site"]);
         let mut title=get(&["name","title","account"]); if title.is_empty(){title=url.clone();} if title.is_empty(){title="Imported".into();}
-        let mut e=Entry::default();e.id=id();e.title=title;e.kind="login".into();e.username=get(&["username","login_username","user name","login"]);e.password=get(&["password","login_password"]);e.url=url;e.notes=get(&["notes","note"]);e.folder=get(&["folder"]);e.totp=get(&["login_totp","totp"]);e.created=now();e.updated=now();entries.push(e);
+        let mut e=Entry::default();e.id=id();e.title=title;e.kind="login".into();e.username=get(&["username","login_username","user name","login","login name"]);e.password=get(&["password","login_password"]);e.url=url;e.notes=get(&["notes","note","comments","comment"]);e.folder=get(&["folder"]);e.totp=get(&["login_totp","totp"]);e.created=now();e.updated=now();entries.push(e);
         if entries.len()>100000{return Err("file_too_large".into());}
     } Ok(entries)
 }

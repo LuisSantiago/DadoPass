@@ -1,8 +1,11 @@
-import {useEffect,useRef,useState} from 'react';
+import {forwardRef,useEffect,useImperativeHandle,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {invoke} from '@tauri-apps/api/core';
 import {openUrl} from '@tauri-apps/plugin-opener';
-import {Coffee,Info,RefreshCw,X,Download} from 'lucide-react';
-import {latestRelease,type BuildInfo,type Release} from './release';
+import {Coffee,Info,RefreshCw,X,Download,CheckCircle2,ShieldCheck,Lightbulb,AlertCircle} from 'lucide-react';
+import {evaluateCatalogue,type BuildInfo,type Release} from './release';
+import {preloadCopy,MIN_PRELOAD_MS,UPDATE_TIMEOUT_MS} from './preloadContent';
+import dadoLogo from './assets/dadoestudio-logo.png';
 const developer='https://www.dadoestudio.com/';
 const sponsor='https://github.com/sponsors/LuisSantiago';
 // about, developer, coffee, privacy, check, checking, available, current, error, download, skip, close, build, version
@@ -22,22 +25,139 @@ const words:Record<string,string[]>={
  bn:['পরিচিতি ও আপডেট','ডেভেলপার','আমাকে এক কাপ কফি খাওয়ান','অলাভজনক সফটওয়্যার। কোনো টেলিমেট্রি বা বিশ্লেষণ নেই। ব্যক্তিগত অ্যাপ ডেটা আপডেট সেবায় পাঠানো হয় না; প্রতিক্রিয়া ঐচ্ছিক।','আপডেট পরীক্ষা করুন','পরীক্ষা হচ্ছে…','নতুন সংস্করণ উপলব্ধ','নতুন সামঞ্জস্যপূর্ণ সংস্করণ নেই।','আপডেট পরীক্ষা করা যায়নি।','ডাউনলোড','এই সংস্করণ এড়িয়ে যান','বন্ধ করুন','বিল্ড','সংস্করণ']
 };
 export const suiteLabels=(lang:string)=>words[lang]??words.en;
+
+export function SuitePrinciples({lang}:{lang:string}){
+ const c=preloadCopy[lang]??preloadCopy.en;
+ return <ul className="suite-principles">{[c.nonProfit,c.noTelemetry,c.free].map(text=><li key={text}><CheckCircle2 size={17} aria-hidden="true"/><span>{text}</span></li>)}</ul>;
+}
+
 export function SuiteAbout({lang,build,app,version}:{lang:string;build?:BuildInfo;app:string;version?:string}){
- const t=suiteLabels(lang),[localBuild,setLocalBuild]=useState<BuildInfo>();useEffect(()=>{if(!build)void invoke<BuildInfo>('suite_build_info').then(setLocalBuild).catch(()=>{})},[build]);const info=build??localBuild;const open=(url:string)=>void openUrl(url).catch(()=>alert(t[8]));
- return <div className="suite-info"><strong>{app} · {t[13]} {info?.version??version??'…'}</strong>{info&&<p className="suite-meta">{t[12]}: {info.build} · {info.platform}/{info.arch} · {info.revision.slice(0,12)}</p>}<p>{t[1]} <button onClick={()=>open(developer)}>dadoestudio.com</button> · Luis Santiago</p><p>{t[3]}</p><div className="suite-menu"><button onClick={()=>open(sponsor)}><Coffee size={15}/>{t[2]}</button></div></div>
+ const t=suiteLabels(lang),c=preloadCopy[lang]??preloadCopy.en,[localBuild,setLocalBuild]=useState<BuildInfo>();
+ useEffect(()=>{if(!build)void invoke<BuildInfo>('suite_build_info').then(setLocalBuild).catch(()=>{})},[build]);
+ const info=build??localBuild;const open=(url:string)=>void openUrl(url).catch(()=>alert(t[8]));
+ return <div className="suite-info" dir={lang==='ar'?'rtl':undefined}>
+  <strong>{app} · {t[13]} {info?.version??version??'…'}</strong>
+  {info&&<p className="suite-meta">{t[12]}: {info.build} · {info.platform}/{info.arch} · {info.revision.slice(0,12)}</p>}
+  <SuitePrinciples lang={lang}/>
+  <p>{c.privacyDetail}</p>
+  <p>{t[1]} <button type="button" onClick={()=>open(developer)}>dadoestudio.com</button> · Luis Santiago</p>
+  <div className="suite-menu"><button type="button" onClick={()=>open(sponsor)}><Coffee size={15}/>{t[2]}</button></div>
+ </div>;
 }
-export function SuiteUpdate({app,lang,ready=true,auto=true,compact=false,onAuto,version}:{app:string;lang:string;ready?:boolean;auto?:boolean;compact?:boolean;onAuto?:(value:boolean)=>void;version?:string}){
- const t=suiteLabels(lang),[build,setBuild]=useState<BuildInfo>(),[pending,setPending]=useState<Release|null>(null),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[status,setStatus]=useState<'current'|'error'|''>('');const checking=useRef(false),checked=useRef(false),dialogRef=useRef<HTMLDialogElement>(null);
- useEffect(()=>{const dialog=dialogRef.current;if(open&&dialog&&!dialog.open)dialog.showModal()},[open]);
+
+type Mode='preload'|'manual'|'update';
+type Status='idle'|'checking'|'current'|'available'|'unavailable'|'disabled'|'error'|'skipped';
+export type SuiteUpdateHandle={openUpdates:()=>void};
+type Props={app:string;lang:string;ready:boolean;auto:boolean;compact?:boolean;version?:string;
+ showAtStartup:boolean;onShowAtStartup:(show:boolean)=>void;onAuto?:(value:boolean)=>void;onDialogOpen?:(open:boolean)=>void};
+const sleep=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
+function deadline<T>(promise:Promise<T>,ms:number):Promise<T>{
+ let timer:ReturnType<typeof setTimeout>;
+ return Promise.race([promise,new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new Error('timeout')),ms)})]).finally(()=>clearTimeout(timer));
+}
+function wasSkipped(app:string,release:string):boolean{
+ try{return localStorage.getItem('dado.skip.'+app)===release}catch{return false}
+}
+
+export const SuiteUpdate=forwardRef<SuiteUpdateHandle,Props>(function SuiteUpdate({
+ app,lang,ready,auto,compact=false,version,showAtStartup,onShowAtStartup,onAuto,onDialogOpen
+},ref){
+ const t=suiteLabels(lang),c=preloadCopy[lang]??preloadCopy.en;
+ const [build,setBuild]=useState<BuildInfo>(),[pending,setPending]=useState<Release|null>(null);
+ const [mode,setMode]=useState<Mode|null>(null),[status,setStatus]=useState<Status>('idle'),[downloadError,setDownloadError]=useState(false);
+ const [tipIndex]=useState(()=>Math.floor(Math.random()*3));
+ const modeRef=useRef<Mode|null>(null),checked=useRef(false),checking=useRef(false),dialogRef=useRef<HTMLDialogElement>(null);
+ function show(next:Mode|null){modeRef.current=next;setMode(next);onDialogOpen?.(next!==null)}
+ useEffect(()=>{
+  const dialog=dialogRef.current;
+  if(mode&&dialog&&!dialog.open)dialog.showModal();
+ },[mode]);
  useEffect(()=>{if(ready)void invoke<BuildInfo>('suite_build_info').then(setBuild).catch(()=>{})},[ready]);
- async function check(manual=false){
-  if(checking.current){if(manual)setOpen(true);return;}if(!ready){if(manual){setOpen(true);setStatus('error')}return;}checking.current=true;setBusy(true);setStatus('');if(manual){setOpen(true);setPending(null)}
-  try{const info=build??await invoke<BuildInfo>('suite_build_info');setBuild(info);const r=latestRelease(await invoke<unknown>('suite_releases'),app,info);
-   if(r&&(manual||localStorage.getItem('dado.skip.'+app)!==r.version)){setPending(r);setOpen(true)}else if(manual)setStatus('current');
-  }catch{if(manual)setStatus('error')}finally{checking.current=false;setBusy(false)}
+
+ async function check(manual=false,minDuration=0){
+  if(manual&&modeRef.current!=='preload')show('manual');
+  if(checking.current)return;
+  if(!ready){setStatus('error');return}
+  checking.current=true;
+  const start=Date.now();
+  setStatus('checking');setPending(null);setDownloadError(false);
+  let result:Status='error',release:Release|null=null;
+  try{
+   const {info,records}=await deadline((async()=>{
+    const info=build??await invoke<BuildInfo>('suite_build_info');
+    setBuild(info);
+    const records=await invoke<unknown>('suite_releases');
+    return {info,records};
+   })(),UPDATE_TIMEOUT_MS);
+   const answer=evaluateCatalogue(records,app,info);
+   result=answer.status;
+   if(answer.status==='available'){
+    release=answer.release;
+    if(!manual&&wasSkipped(app,release.version))result='skipped';
+   }
+  }catch{/* Don't claim to be up to date if the service could not be reached. */}
+  await sleep(Math.max(0,minDuration-(Date.now()-start)));
+  checking.current=false;
+  setPending(release);setStatus(result);
+  // A dismissed welcome screen never reappears. A genuinely new update can
+  // still be offered in the separate update dialog if background checks are enabled.
+  if(!manual&&result==='available'&&!modeRef.current)show('update');
  }
- useEffect(()=>{if(ready&&auto&&!checked.current){checked.current=true;void check()}},[ready,auto]);
- function skip(){if(pending){try{localStorage.setItem('dado.skip.'+app,pending.version)}catch{}}setOpen(false);setPending(null)}
- async function download(){if(!pending)return;try{await openUrl(pending.url);setOpen(false)}catch{setStatus('error')}}
- return <><button type="button" className="suite-trigger" title={t[0]} aria-label={t[0]} onClick={()=>void check(true)}>{busy?<RefreshCw size={16} className="spinning"/>:<Info size={16}/>} {!compact&&t[0]}</button>{busy&&!open&&<section className="suite-startup" role="status"><div><RefreshCw size={17} className="spinning"/><strong>{app}</strong></div><small>{t[5]}</small><div className="suite-progress" role="progressbar" aria-label={t[5]}/></section>} {open&&<dialog ref={dialogRef} className="suite-dialog" aria-label={t[0]} onCancel={e=>{e.preventDefault();setOpen(false)}}><div className="suite-menu" style={{justifyContent:'space-between',marginTop:0}}><h2>{pending?t[6]:t[0]}</h2><button aria-label={t[11]} onClick={()=>setOpen(false)}><X size={15}/></button></div><SuiteAbout app={app} lang={lang} build={build} version={version}/>{busy&&<><p role="status">{t[5]}</p><div className="suite-progress" role="progressbar" aria-label={t[5]}/></>}{status&&<p role="status">{t[status==='error'?8:7]}</p>}{pending&&<><p><strong>{build?.version} → {pending.version}</strong> {pending.channel&&' · '+pending.channel}</p>{pending.notes&&<pre>{pending.notes}</pre>}</>}{onAuto&&<label><input type="checkbox" checked={auto} onChange={e=>onAuto(e.target.checked)}/> {t[4]}</label>}<div className="suite-menu">{pending?<><button onClick={skip}>{t[10]}</button><button className="primary" onClick={()=>void download()}><Download size={15}/>{t[9]}</button></>:<button disabled={busy} onClick={()=>void check(true)}>{t[4]}</button>}<button onClick={()=>setOpen(false)}>{t[11]}</button></div></dialog>}</>
-}
+ useImperativeHandle(ref,()=>({openUpdates:()=>void check(true)}));
+ useEffect(()=>{
+  if(!ready||checked.current)return;
+  checked.current=true;
+  if(showAtStartup)show('preload');
+  if(auto)void check(false,showAtStartup?MIN_PRELOAD_MS:0);
+  else if(showAtStartup)setStatus('disabled');
+ },[ready,auto,showAtStartup]);
+
+ function dismiss(){show(null);if(dialogRef.current?.open)dialogRef.current.close()}
+ function skip(){
+  if(pending){try{localStorage.setItem('dado.skip.'+app,pending.version)}catch{}}
+  setStatus('skipped');dismiss();
+ }
+ async function download(){
+  if(!pending)return;
+  try{await openUrl(pending.url);dismiss()}catch{setDownloadError(true)}
+ }
+ const busy=status==='checking';
+ const statusText=busy?t[5]:status==='available'?t[6]:status==='current'?c.current:
+ status==='unavailable'?c.unavailable:status==='disabled'?c.disabled:status==='skipped'?c.skipped:status==='error'?t[8]:'';
+ const versionText=build?.version??version??'…';
+ const isPreload=mode==='preload';
+ const canDownload=!!pending&&(status==='available'||status==='skipped');
+ return <>
+  <button type="button" className="suite-trigger" title={t[0]} aria-label={t[0]} onClick={()=>void check(true)}>
+   {busy?<RefreshCw size={16} className="spinning"/>:<Info size={16}/>} {!compact&&t[0]}
+  </button>
+  {busy&&!mode&&<span className="suite-progress suite-mini-progress" role="progressbar" aria-label={t[5]}/>}
+  {mode&&createPortal(<dialog ref={dialogRef} className={isPreload?'suite-dialog dado-preload':'suite-dialog'} aria-label={isPreload?c.title:t[0]} dir={lang==='ar'?'rtl':undefined} onCancel={e=>{e.preventDefault();dismiss()}} onClose={()=>{if(modeRef.current!==null&&!dialogRef.current?.open)show(null)}}>
+   {isPreload?<div className="preload-heading"><div><div className="preload-kicker">{c.title}</div><h2>{app}</h2><p>{c.installed}: <b>v{versionText}</b></p></div><img className="preload-logo" src={dadoLogo} alt="Dado Estudio"/></div>:
+    <div className="suite-menu" style={{justifyContent:'space-between',marginTop:0}}><h2>{status==='available'?t[6]:t[0]}</h2><button type="button" aria-label={t[11]} onClick={dismiss}><X size={15}/></button></div>}
+   {isPreload?<>
+    <SuitePrinciples lang={lang}/>
+    <div className="preload-tip"><Lightbulb size={18} aria-hidden="true"/><div><strong>{c.tip}</strong><p>{c.tips[tipIndex]}</p></div></div>
+   </>:<SuiteAbout app={app} lang={lang} build={build} version={version}/>}
+   <div className={'preload-update '+status} role="status" aria-live="polite">
+    <div className="preload-status-line">{busy?<RefreshCw className="spinning" size={17}/>:status==='current'?<ShieldCheck size={19}/>:status==='error'||status==='unavailable'?<AlertCircle size={18}/>:status==='available'?<Download size={18}/>:<Info size={18}/>}<span>{statusText||t[4]}</span></div>
+    {busy&&<div className="suite-progress" role="progressbar" aria-label={t[5]}/>}
+    {pending&&<div className="preload-version"><b>v{versionText}</b><span aria-hidden="true">→</span><b>v{pending.version.replace(/^v/,'')}</b></div>}
+    {!isPreload&&pending?.notes&&<pre>{pending.notes}</pre>}
+    {downloadError&&<p className="preload-error">{t[8]}</p>}
+   </div>
+   {isPreload?<div className="preload-footer">
+    <label className="preload-check"><input type="checkbox" checked={showAtStartup} onChange={e=>onShowAtStartup(e.target.checked)}/>{c.showAtStartup}</label>
+    <div className="preload-actions">{status==='available'&&pending?<><button type="button" onClick={skip}>{t[10]}</button><button type="button" className="primary" onClick={()=>void download()}><Download size={15}/>{t[9]}</button></>:<>
+     {canDownload&&<button type="button" onClick={()=>void download()}>{t[9]}</button>}
+     {(status==='disabled'||status==='error'||status==='unavailable')&&<button type="button" onClick={()=>void check(true,MIN_PRELOAD_MS)}>{t[4]}</button>}
+     <button type="button" className="primary" onClick={dismiss}>{c.continue}</button>
+    </>}</div>
+   </div>:<>
+    {onAuto&&<label className="preload-check"><input type="checkbox" checked={auto} onChange={e=>onAuto(e.target.checked)}/>{t[4]}</label>}
+    <label className="preload-check"><input type="checkbox" checked={showAtStartup} onChange={e=>onShowAtStartup(e.target.checked)}/>{c.showAtStartup}</label>
+    <div className="suite-menu">{canDownload?<><button type="button" onClick={skip}>{t[10]}</button><button type="button" className="primary" onClick={()=>void download()}><Download size={15}/>{t[9]}</button></>:<button type="button" disabled={busy} onClick={()=>void check(true)}>{t[4]}</button>}<button type="button" onClick={dismiss}>{t[11]}</button></div>
+   </>}
+  </dialog>,document.body)}
+ </>;
+});
