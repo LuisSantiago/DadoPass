@@ -27,6 +27,7 @@ export function latestRelease(records:unknown,app:string,build:BuildInfo):Releas
  const releases:Release[]=[];
  for(const raw of records){
   if(!raw||typeof raw!=='object')continue;const r=raw as ReleaseRecord;
+  if(app==='DadoPass'&&r.application_id!==3&&r.application_id!=='3')continue;
   if(r.status!=='published'||typeof r.version!=='string'||compareVersions(r.version,build.version)!==1)continue;
   const url=keys.map(k=>r[k]).find(v=>trustedAsset(v,app));if(typeof url!=='string')continue;
   // A release belongs to this application only if its platform asset is in its own repository.

@@ -23,7 +23,7 @@ pub async fn suite_releases() -> Result<Vec<Value>, String> {
         let body: Value = response.json().await.map_err(|_| "Invalid update response")?;
         let next = body.get("records").and_then(Value::as_array).ok_or("Invalid update response")?;
         if next.is_empty() { break; }
-        records.extend(next.iter().cloned());
+        records.extend(next.iter().filter(|r| r.get("application_id").is_some_and(|id| id.as_u64()==Some(3)||id.as_str()==Some("3"))).cloned());
         let next_cursor = body.get("cursor").and_then(Value::as_str).filter(|v| !v.is_empty()).map(str::to_owned);
         if next_cursor.is_none() || cursor == next_cursor { break; }
         cursor = next_cursor;

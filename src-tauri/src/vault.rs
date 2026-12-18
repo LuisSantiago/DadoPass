@@ -47,10 +47,15 @@ pub fn unseal(bytes:&[u8],password:&str)->R<(Vault,Zeroizing<[u8;32]>,[u8;16])> 
     if bytes.len()<64 || bytes.len() as u64>LIMIT || &bytes[..8]!=MAGIC { return Err("invalid_file".into()); }
     let salt:[u8;16]=bytes[8..24].try_into().map_err(|_|"invalid_file")?;
     let k=derive(password,&salt)?;
-    let cipher=XChaCha20Poly1305::new((&*k).into());
+    let v=unseal_key(bytes,&k,&salt)?;
+    Ok((v,k,salt))
+}
+pub fn unseal_key(bytes:&[u8],k:&[u8;32],salt:&[u8;16])->R<Vault> {
+    if bytes.len()<64 || bytes.len() as u64>LIMIT || &bytes[..8]!=MAGIC || &bytes[8..24]!=salt { return Err("invalid_file".into()); }
+    let cipher=XChaCha20Poly1305::new(k.into());
     let plain=Zeroizing::new(cipher.decrypt(XNonce::from_slice(&bytes[24..48]),Payload{msg:&bytes[48..],aad:&bytes[..48]}).map_err(|_|"wrong_password")?);
     let v:Vault=serde_json::from_slice(&plain).map_err(|_|"invalid_data")?;
-    Ok((v,k,salt))
+    Ok(v)
 }
 pub fn read(path:&Path)->R<Vec<u8>> {
     let f=fs::File::open(path).map_err(|_|"read_failed")?;
@@ -69,7 +74,7 @@ pub fn atomic(path:&Path,bytes:&[u8],create:bool)->R<()> {
 }
 pub fn import_csv(bytes:&[u8])->R<Vec<Entry>> {
     let mut reader=csv::ReaderBuilder::new().flexible(true).from_reader(bytes);
-    let headers=reader.headers().map_err(|_|"invalid_file")?.iter().map(|x|x.trim_start_matches('\u{feff}').to_lowercase()).collect::<Vec<_>>();
+    let headers=reader.headers().map_err(|_|"invalid_file")?.iter().map(|x|x.trim_start_matches('\u{feff}').trim().to_lowercase()).collect::<Vec<_>>();
     let index=|aliases:&[&str]| headers.iter().position(|h|aliases.contains(&h.as_str()));
     if index(&["password","login_password"]).is_none(){return Err("invalid_file".into());}
     let mut entries=Vec::new();
@@ -77,10 +82,33 @@ pub fn import_csv(bytes:&[u8])->R<Vec<Entry>> {
         let row=row.map_err(|_|"invalid_file")?;
         let get=|names:&[&str]|index(names).and_then(|i|row.get(i)).unwrap_or("").to_string();
         let url=get(&["url","login_uri","website"]);
-        let mut title=get(&["name","title"]); if title.is_empty(){title=url.clone();} if title.is_empty(){title="Imported".into();}
-        let mut e=Entry::default();e.id=id();e.title=title;e.kind="login".into();e.username=get(&["username","login_username"]);e.password=get(&["password","login_password"]);e.url=url;e.notes=get(&["notes","note"]);e.folder=get(&["folder"]);e.totp=get(&["login_totp","totp"]);e.created=now();e.updated=now();entries.push(e);
+        let mut title=get(&["name","title","account"]); if title.is_empty(){title=url.clone();} if title.is_empty(){title="Imported".into();}
+        let mut e=Entry::default();e.id=id();e.title=title;e.kind="login".into();e.username=get(&["username","login_username","user name","login"]);e.password=get(&["password","login_password"]);e.url=url;e.notes=get(&["notes","note"]);e.folder=get(&["folder"]);e.totp=get(&["login_totp","totp"]);e.created=now();e.updated=now();entries.push(e);
         if entries.len()>100000{return Err("file_too_large".into());}
     } Ok(entries)
+}
+
+pub fn import_json(bytes:&[u8])->R<Vault>{
+    let doc:serde_json::Value=serde_json::from_slice(bytes).map_err(|_|"invalid_file")?;
+    if doc.get("encrypted").and_then(|v|v.as_bool())==Some(true){return Err("invalid_file".into());}
+    let rows=doc.get("items").and_then(|v|v.as_array()).ok_or("invalid_file")?;
+    if rows.len()>100000{return Err("file_too_large".into());}
+    let folders:std::collections::HashMap<&str,&str>=doc.get("folders").and_then(|v|v.as_array()).into_iter().flatten().filter_map(|v|Some((v.get("id")?.as_str()?,v.get("name")?.as_str()?))).collect();
+    let mut result=Vault::default();
+    result.folders=folders.values().map(|x|x.to_string()).collect();
+    result.folders.sort();result.folders.dedup();
+    for row in rows {
+        let get=|v:&serde_json::Value,k:&str|v.get(k).and_then(|v|v.as_str()).unwrap_or_default().to_string();
+        let kind=match row.get("type").and_then(|v|v.as_u64()){Some(1)=>"login",Some(2)=>"note",Some(3)=>"card",Some(4)=>"identity",_=>return Err("invalid_data".into())};
+        let login=&row["login"];
+        let mut e=Entry::default();e.id=id();e.title=get(row,"name");e.kind=kind.into();e.username=get(login,"username");e.password=get(login,"password");e.notes=get(row,"notes");e.totp=get(login,"totp");e.folder=row.get("folderId").and_then(|v|v.as_str()).and_then(|id|folders.get(id)).copied().unwrap_or("").into();e.favorite=row.get("favorite").and_then(|v|v.as_bool()).unwrap_or(false);e.created=now();e.updated=now();
+        if let Some(uris)=login.get("uris").and_then(|v|v.as_array()){for uri in uris{let u=get(uri,"uri");if u.is_empty(){continue;}if e.url.is_empty(){e.url=u;}else{e.fields.push(("URL".into(),u));}}}
+        if let Some(fields)=row.get("fields").and_then(|v|v.as_array()){for field in fields{e.fields.push((get(field,"name"),get(field,"value")));}}
+        for group in ["card","identity"]{if let Some(obj)=row.get(group).and_then(|v|v.as_object()){for (k,v) in obj{if let Some(v)=v.as_str(){if !v.is_empty(){e.fields.push((k.clone(),v.into()));}}}}}
+        if let Some(history)=row.get("passwordHistory").and_then(|v|v.as_array()){e.history=history.iter().filter_map(|v|v.get("password")?.as_str().map(str::to_string)).take(20).collect();}
+        if e.title.trim().is_empty(){return Err("title_required".into());}result.entries.push(e);
+    }
+    Ok(result)
 }
 #[cfg(test)]
 mod tests {
@@ -93,5 +121,6 @@ mod tests {
         assert!(unseal(&b,"wrong").is_err()); let mut tampered=b;let n=tampered.len()-1;tampered[n]^=1;assert!(unseal(&tampered,"long test passphrase").is_err());
     }
     #[test] fn nonce_changes(){let s=salt();let k=derive("password",&s).unwrap();let v=Vault::default();assert_ne!(seal(&v,&k,&s).unwrap(),seal(&v,&k,&s).unwrap());}
+    #[test] fn bitwarden_import(){let data=br#"{"encrypted":false,"folders":[{"id":"f","name":"Work"}],"items":[{"name":"Example","type":1,"folderId":"f","favorite":true,"login":{"username":"alice","password":"secret","uris":[{"uri":"https://example.test"}]}},{"name":"Card","type":3,"card":{"number":"1234"}}]}"#;let v=import_json(data).unwrap();assert_eq!(v.entries[0].folder,"Work");assert_eq!(v.entries[0].password,"secret");assert!(v.entries[0].favorite);assert_eq!(v.entries[1].fields[0].1,"1234");assert!(import_json(br#"{"encrypted":true,"items":[]}"#).is_err());}
     #[test] fn csv_import(){let e=import_csv(b"name,url,username,password\nExample,https://example.test,alice,secret\n").unwrap();assert_eq!(e[0].password,"secret");}
 }

@@ -22,3 +22,14 @@ test('download URL is fixed to official repository assets',()=>{
  assert.equal(trustedAsset(url('DadoDatabase','0.10.2-preview'),'DadoDatabase'),true);
  for(const unsafe of ['http://github.com/LuisSantiago/DadoDatabase/releases/download/v1/a','https://github.com.evil.test/LuisSantiago/DadoDatabase/releases/download/v1/a','https://github.com/LuisSantiago/DadoPass/releases/download/v1/a','https://github.com/LuisSantiago/DadoDatabase/releases/download/v1/a?extra=1','https://github.com/LuisSantiago/DadoDatabase/releases/download/v1/foo%2fbar'])assert.equal(trustedAsset(unsafe,'DadoDatabase'),false);
 });
+test('DadoPass accepts only application id 3 and its own compatible assets',()=>{
+ const rows=[
+  {...record('0.12.0','DadoPass'),application_id:2},
+  {...record('0.11.3','DadoPass'),application_id:3},
+  {...record('0.11.4','DadoPass'),application_id:'3'},
+  {...record('0.12.1','DadoNotes'),application_id:3},
+  record('0.12.2','DadoPass')
+ ];
+ assert.equal(latestRelease(rows,'DadoPass',build)?.version,'0.11.4');
+ assert.equal(latestRelease(rows.filter(r=>!('application_id' in r)||r.application_id===2),'DadoPass',build),null);
+});
