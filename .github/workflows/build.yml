@@ -43,8 +43,22 @@ jobs:
       - run: npm install
       - run: npm run tauri -- icon app-icon.svg
       - run: npm run build
+      - run: node --experimental-strip-types --test tests/*.test.mts
       - run: cargo test --manifest-path src-tauri/Cargo.toml --target ${{ matrix.target }}
       - run: npm run tauri -- build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      - name: Package portable Windows ZIP
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $release = "src-tauri/target/${{ matrix.target }}/release"
+          $dest = Join-Path $release "bundle/portable"
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          $stage = Join-Path $env:RUNNER_TEMP 'DadoPass-portable'
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item (Join-Path $release 'dadopass.exe') (Join-Path $stage 'DadoPass.exe')
+          Copy-Item 'docs/portable.txt' $stage
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          Compress-Archive -Path "$stage/*" -DestinationPath (Join-Path $dest "DadoPass_${version}_x64_portable.zip") -Force
       - uses: actions/upload-artifact@v4
         with:
           name: DadoPass-${{ matrix.target }}
@@ -52,6 +66,7 @@ jobs:
             src-tauri/target/${{ matrix.target }}/release/bundle/deb/*.deb
             src-tauri/target/${{ matrix.target }}/release/bundle/appimage/*.AppImage
             src-tauri/target/${{ matrix.target }}/release/bundle/msi/*.msi
+            src-tauri/target/${{ matrix.target }}/release/bundle/portable/*.zip
             src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
           if-no-files-found: error
   release:
@@ -74,8 +89,14 @@ jobs:
           version=$(node -p "require('./package.json').version")
           tag="v$version-preview"
           mkdir -p release
-          find artifacts -type f \( -name '*.deb' -o -name '*.AppImage' -o -name '*.msi' -o -name '*.dmg' \) -exec cp {} release/ \;
-          test "$(find release -type f | wc -l)" -ge 5
+          files=("DadoPass_${version}_x64_en-US.msi" "DadoPass_${version}_x64_portable.zip" "DadoPass_${version}_aarch64.dmg" "DadoPass_${version}_x64.dmg" "DadoPass_${version}_amd64.deb" "DadoPass_${version}_amd64.AppImage")
+          for file in "${files[@]}"; do
+            mapfile -t matches < <(find artifacts -type f -name "$file")
+            if [ "${#matches[@]}" -ne 1 ]; then echo "Missing or duplicate installer: $file"; exit 1; fi
+            cp "${matches[0]}" "release/$file"
+          done
+          (cd browser-extension && zip -q -r "../release/DadoPass_${version}_Chromium.zip" .)
+          unzip -t "release/DadoPass_${version}_Chromium.zip"
           (cd release && sha256sum * > SHA256SUMS.txt)
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release already exists; bump version before publishing again."

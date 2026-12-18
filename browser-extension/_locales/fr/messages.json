@@ -1,0 +1,77 @@
+{
+  "name": {
+    "message": "DadoPass Companion"
+  },
+  "description": {
+    "message": "Remplissage local à la demande"
+  },
+  "pairTitle": {
+    "message": "Associer à DadoPass"
+  },
+  "instructions": {
+    "message": "Copiez cet ID dans DadoPass → Paramètres → Remplissage dans le navigateur. Lancez l’association et collez le code ici."
+  },
+  "extensionId": {
+    "message": "ID de l’extension"
+  },
+  "copy": {
+    "message": "Copier"
+  },
+  "pairCode": {
+    "message": "Code d’association"
+  },
+  "connect": {
+    "message": "Connecter"
+  },
+  "matching": {
+    "message": "Identifiants correspondants"
+  },
+  "disconnect": {
+    "message": "Déconnecter"
+  },
+  "refresh": {
+    "message": "Actualiser"
+  },
+  "privacy": {
+    "message": "Local uniquement · aucune analyse · jamais de soumission"
+  },
+  "paired": {
+    "message": "Connecté"
+  },
+  "unpaired": {
+    "message": "Non connecté"
+  },
+  "copied": {
+    "message": "Copié"
+  },
+  "invalid_code": {
+    "message": "Code invalide."
+  },
+  "not_connected": {
+    "message": "Ouvrez et déverrouillez DadoPass, puis associez à nouveau."
+  },
+  "locked": {
+    "message": "Déverrouillez DadoPass et associez à nouveau."
+  },
+  "https_only": {
+    "message": "Ouvrez une page de connexion HTTPS."
+  },
+  "no_matches": {
+    "message": "Aucun identifiant pour ce site exact."
+  },
+  "wrong_page": {
+    "message": "L’onglet a changé. Réessayez sur la page de connexion."
+  },
+  "no_form": {
+    "message": "Aucun champ de mot de passe unique et visible."
+  },
+  "unsafe_form": {
+    "message": "Formulaire risqué ou ambigu. Aucun mot de passe saisi."
+  },
+  "filled": {
+    "message": "Identifiants remplis. Vérifiez avant d’envoyer."
+  },
+  "password_only": {
+    "message": "Mot de passe rempli ; saisissez votre identifiant."
+  }
+}

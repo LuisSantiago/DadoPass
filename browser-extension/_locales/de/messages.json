@@ -1,0 +1,77 @@
+{
+  "name": {
+    "message": "DadoPass Companion"
+  },
+  "description": {
+    "message": "Lokales Ausfüllen auf Anfrage"
+  },
+  "pairTitle": {
+    "message": "Mit DadoPass koppeln"
+  },
+  "instructions": {
+    "message": "Kopiere diese ID in DadoPass → Einstellungen → Browser-Autofill. Starte die Kopplung und füge den Code hier ein."
+  },
+  "extensionId": {
+    "message": "Erweiterungs-ID"
+  },
+  "copy": {
+    "message": "Kopieren"
+  },
+  "pairCode": {
+    "message": "Kopplungscode"
+  },
+  "connect": {
+    "message": "Verbinden"
+  },
+  "matching": {
+    "message": "Passende Anmeldungen"
+  },
+  "disconnect": {
+    "message": "Trennen"
+  },
+  "refresh": {
+    "message": "Aktualisieren"
+  },
+  "privacy": {
+    "message": "Nur lokal · keine Analysen · kein Absenden"
+  },
+  "paired": {
+    "message": "Verbunden"
+  },
+  "unpaired": {
+    "message": "Nicht verbunden"
+  },
+  "copied": {
+    "message": "Kopiert"
+  },
+  "invalid_code": {
+    "message": "Ungültiger Kopplungscode."
+  },
+  "not_connected": {
+    "message": "Öffne und entsperre DadoPass und kopple erneut."
+  },
+  "locked": {
+    "message": "Entsperre DadoPass und kopple erneut."
+  },
+  "https_only": {
+    "message": "Öffne eine HTTPS-Anmeldeseite."
+  },
+  "no_matches": {
+    "message": "Keine Anmeldungen für genau diese Website."
+  },
+  "wrong_page": {
+    "message": "Tab gewechselt. Versuche es auf der Anmeldeseite erneut."
+  },
+  "no_form": {
+    "message": "Kein einzelnes sichtbares Passwortfeld."
+  },
+  "unsafe_form": {
+    "message": "Unsicheres oder mehrdeutiges Formular. Kein Passwort ausgefüllt."
+  },
+  "filled": {
+    "message": "Anmeldedaten ausgefüllt. Vor dem Senden prüfen."
+  },
+  "password_only": {
+    "message": "Passwort ausgefüllt; Benutzername manuell eingeben."
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "name": {
+    "message": "DadoPass Companion"
+  },
+  "description": {
+    "message": "Autocompletado local iniciado por el usuario"
+  },
+  "pairTitle": {
+    "message": "Vincular con DadoPass"
+  },
+  "instructions": {
+    "message": "Copia este ID en DadoPass → Ajustes → Autocompletar en navegador. Inicia la vinculación y pega aquí el código."
+  },
+  "extensionId": {
+    "message": "ID de extensión"
+  },
+  "copy": {
+    "message": "Copiar"
+  },
+  "pairCode": {
+    "message": "Código de vinculación"
+  },
+  "connect": {
+    "message": "Conectar"
+  },
+  "matching": {
+    "message": "Accesos coincidentes"
+  },
+  "disconnect": {
+    "message": "Desconectar"
+  },
+  "refresh": {
+    "message": "Actualizar"
+  },
+  "privacy": {
+    "message": "Solo local · sin analítica · nunca envía formularios"
+  },
+  "paired": {
+    "message": "Conectado"
+  },
+  "unpaired": {
+    "message": "Sin conexión"
+  },
+  "copied": {
+    "message": "Copiado"
+  },
+  "invalid_code": {
+    "message": "Código de vinculación no válido."
+  },
+  "not_connected": {
+    "message": "Abre y desbloquea DadoPass y vuelve a vincular."
+  },
+  "locked": {
+    "message": "Desbloquea DadoPass y vincula de nuevo."
+  },
+  "https_only": {
+    "message": "Abre una página de acceso HTTPS."
+  },
+  "no_matches": {
+    "message": "No hay accesos guardados para este sitio exacto."
+  },
+  "wrong_page": {
+    "message": "La pestaña ha cambiado. Inténtalo en la página de acceso."
+  },
+  "no_form": {
+    "message": "No hay un único campo de contraseña visible."
+  },
+  "unsafe_form": {
+    "message": "Formulario inseguro o ambiguo. No se ha rellenado la contraseña."
+  },
+  "filled": {
+    "message": "Credenciales rellenadas. Revisa antes de enviar."
+  },
+  "password_only": {
+    "message": "Contraseña rellenada; introduce el usuario manualmente."
+  }
+}

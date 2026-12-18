@@ -1,0 +1,77 @@
+{
+  "name": {
+    "message": "DadoPass Companion"
+  },
+  "description": {
+    "message": "Compilazione locale avviata dall’utente"
+  },
+  "pairTitle": {
+    "message": "Associa DadoPass"
+  },
+  "instructions": {
+    "message": "Copia questo ID in DadoPass → Impostazioni → Compilazione nel browser. Avvia l’associazione e incolla qui il codice."
+  },
+  "extensionId": {
+    "message": "ID estensione"
+  },
+  "copy": {
+    "message": "Copia"
+  },
+  "pairCode": {
+    "message": "Codice di associazione"
+  },
+  "connect": {
+    "message": "Connetti"
+  },
+  "matching": {
+    "message": "Accessi corrispondenti"
+  },
+  "disconnect": {
+    "message": "Disconnetti"
+  },
+  "refresh": {
+    "message": "Aggiorna"
+  },
+  "privacy": {
+    "message": "Solo locale · nessuna analisi · nessun invio"
+  },
+  "paired": {
+    "message": "Connesso"
+  },
+  "unpaired": {
+    "message": "Non connesso"
+  },
+  "copied": {
+    "message": "Copiato"
+  },
+  "invalid_code": {
+    "message": "Codice non valido."
+  },
+  "not_connected": {
+    "message": "Apri e sblocca DadoPass, poi associa di nuovo."
+  },
+  "locked": {
+    "message": "Sblocca DadoPass e associa di nuovo."
+  },
+  "https_only": {
+    "message": "Apri una pagina di accesso HTTPS."
+  },
+  "no_matches": {
+    "message": "Nessun accesso per questo sito esatto."
+  },
+  "wrong_page": {
+    "message": "La scheda è cambiata. Riprova nella pagina di accesso."
+  },
+  "no_form": {
+    "message": "Nessun singolo campo password visibile."
+  },
+  "unsafe_form": {
+    "message": "Modulo non sicuro o ambiguo. Password non compilata."
+  },
+  "filled": {
+    "message": "Credenziali compilate. Controlla prima di inviare."
+  },
+  "password_only": {
+    "message": "Password compilata; inserisci manualmente il nome utente."
+  }
+}

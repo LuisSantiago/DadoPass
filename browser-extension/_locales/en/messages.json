@@ -1,0 +1,77 @@
+{
+  "name": {
+    "message": "DadoPass Companion"
+  },
+  "description": {
+    "message": "Local, user-initiated password autofill"
+  },
+  "pairTitle": {
+    "message": "Pair with DadoPass"
+  },
+  "instructions": {
+    "message": "Copy this extension ID into DadoPass → Settings → Browser autofill. Start pairing, then paste the code here."
+  },
+  "extensionId": {
+    "message": "Extension ID"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "pairCode": {
+    "message": "Pairing code"
+  },
+  "connect": {
+    "message": "Connect"
+  },
+  "matching": {
+    "message": "Matching logins"
+  },
+  "disconnect": {
+    "message": "Disconnect"
+  },
+  "refresh": {
+    "message": "Refresh"
+  },
+  "privacy": {
+    "message": "Local only · no analytics · never submits forms"
+  },
+  "paired": {
+    "message": "Connected"
+  },
+  "unpaired": {
+    "message": "Not connected"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "invalid_code": {
+    "message": "Invalid pairing code."
+  },
+  "not_connected": {
+    "message": "Open and unlock DadoPass, then pair again."
+  },
+  "locked": {
+    "message": "Unlock DadoPass and pair again."
+  },
+  "https_only": {
+    "message": "Open an HTTPS login page."
+  },
+  "no_matches": {
+    "message": "No saved logins for this exact site."
+  },
+  "wrong_page": {
+    "message": "The tab changed. Try again on the login page."
+  },
+  "no_form": {
+    "message": "No single visible sign-in password field."
+  },
+  "unsafe_form": {
+    "message": "Unsafe or ambiguous form. No password filled."
+  },
+  "filled": {
+    "message": "Credentials filled. Review before submitting."
+  },
+  "password_only": {
+    "message": "Password filled; enter your username manually."
+  }
+}

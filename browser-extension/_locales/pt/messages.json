@@ -1,0 +1,77 @@
+{
+  "name": {
+    "message": "DadoPass Companion"
+  },
+  "description": {
+    "message": "Preenchimento local iniciado pelo utilizador"
+  },
+  "pairTitle": {
+    "message": "Vincular ao DadoPass"
+  },
+  "instructions": {
+    "message": "Copie este ID para DadoPass → Configurações → Preenchimento no navegador. Inicie a ligação e cole o código aqui."
+  },
+  "extensionId": {
+    "message": "ID da extensão"
+  },
+  "copy": {
+    "message": "Copiar"
+  },
+  "pairCode": {
+    "message": "Código de ligação"
+  },
+  "connect": {
+    "message": "Conectar"
+  },
+  "matching": {
+    "message": "Acessos correspondentes"
+  },
+  "disconnect": {
+    "message": "Desconectar"
+  },
+  "refresh": {
+    "message": "Atualizar"
+  },
+  "privacy": {
+    "message": "Só local · sem analítica · nunca envia formulários"
+  },
+  "paired": {
+    "message": "Conectado"
+  },
+  "unpaired": {
+    "message": "Não conectado"
+  },
+  "copied": {
+    "message": "Copiado"
+  },
+  "invalid_code": {
+    "message": "Código inválido."
+  },
+  "not_connected": {
+    "message": "Abra e desbloqueie DadoPass e vincule novamente."
+  },
+  "locked": {
+    "message": "Desbloqueie DadoPass e vincule novamente."
+  },
+  "https_only": {
+    "message": "Abra uma página de acesso HTTPS."
+  },
+  "no_matches": {
+    "message": "Nenhum acesso guardado para este site exato."
+  },
+  "wrong_page": {
+    "message": "A aba mudou. Tente na página de acesso."
+  },
+  "no_form": {
+    "message": "Nenhum campo de senha único e visível."
+  },
+  "unsafe_form": {
+    "message": "Formulário inseguro ou ambíguo. Senha não preenchida."
+  },
+  "filled": {
+    "message": "Credenciais preenchidas. Reveja antes de enviar."
+  },
+  "password_only": {
+    "message": "Senha preenchida; introduza o utilizador manualmente."
+  }
+}

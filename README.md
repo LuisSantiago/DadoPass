@@ -38,7 +38,7 @@ A local-first desktop password manager for Windows, macOS and Linux.</p>
 
 ## A local vault for passwords and more
 
-Keep logins, secure notes, cards, identities and API keys in separate folders or vaults. DadoPass does not offer a cloud account or a browser extension.
+Keep logins, secure notes, cards, identities and API keys in separate folders or vaults. DadoPass does not require a cloud account. The 0.4.0 source introduces an optional local Chromium companion; the published 0.3.0 installers do not include this integration.
 
 ## Features
 
@@ -56,7 +56,26 @@ Keep logins, secure notes, cards, identities and API keys in separate folders or
 2. Lock and reopen it. Use **Ctrl + Alt + P** on Windows/Linux or **Cmd + Alt + P** on macOS for quick search where global shortcuts are supported.
 3. Export an encrypted backup and test restoring it before relying on backup or import behavior. Keep the original export until migration has been verified.
 
+
+## Local browser and suite integration
+
+The 0.4.0 source adds an opt-in [Chromium companion](browser-extension/README.md). Install the unpacked extension, pair it in desktop Settings, visit a matching HTTPS login page, and select the entry to fill. The bridge listens on a random loopback port, requires an ephemeral pairing secret tied to the extension ID, and is revoked when the vault locks. No vault upload, browser-wide content scripts, or automatic form submission.
+
+For **DadoDatabase**, create a Database entry with a compatible SQL connection URL (or Engine, Host, Port and Database fields), username and password. Click **Copy for DadoDatabase** and paste the URL into that application's existing Import connection URL field. This copies a credential-bearing URL to the expiring clipboard; it does not transmit credentials in URLs or command-line arguments between processes.
+
+**Encrypted folder exchange:** choose a dedicated local or LAN-shared folder for a single vault, authenticate with its current master password, and synchronise explicitly. Use the same master password on both devices. The shared file is encrypted; divergent versions are retained as separate entries, and permanent deletions are not automatically propagated. It is not a continuous background sync or remote service. Keep independent encrypted backups.
+
 ## Changelog
+
+### 0.4.0 — Source preview; installers pending verification
+
+- Local Chromium companion with site-specific, user-initiated password filling and temporary pairing.
+- Offline import of TOTP secrets from PNG/JPEG QR images (one supported 6-digit, 30-second SHA-1 TOTP URI per image).
+- Encrypted manual folder exchange with conflict preservation, and an expiring SQL connection URL for DadoDatabase.
+- Lock when a substantial scheduler/clock gap suggests suspend or hibernation; the regular inactivity lock remains enabled.
+- Passkey reference records (provider/account/credential ID only, not a WebAuthn authenticator).
+- Windows no-install ZIP and Chromium ZIP are intended release artifacts when CI succeeds.
+
 
 ### 0.3.0 — Multiple vaults and local recovery
 
@@ -69,7 +88,7 @@ Keep logins, secure notes, cards, identities and API keys in separate folders or
 - Random 6–12-word passphrases using the [EFF large wordlist](https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt) (Electronic Frontier Foundation, 2016).
 - Password-protected KeePass KDBX import using the Rust keepass library, including standard entries, groups, custom fields and tags. KeePass keyfiles, attachments and prior revisions are not migrated. Browser and 1Password CSV imports accept recognized login columns; 1PUX is not supported. Always keep original exports until migration is verified.
 
-Browser autofill, passkey storage, biometric unlock, local device-to-device synchronization and direct suite credential sharing are not part of this preview. These require purpose-built, independently reviewed security integrations.
+Biometric unlocking and actual WebAuthn passkey creation/signing are not implemented. Passkey references are only an inventory. The app deliberately does not pretend to be a platform authenticator or store OS biometric material.
 
 ## Security
 The optional quick unlock PIN accepts four or more characters (letters, digits and symbols) after master-password authentication. It wraps the vault key in process memory only, is discarded when DadoPass exits or the master password changes, and is disabled after five unsuccessful attempts. The master password remains at least 12 characters and is required after a restart. Closing the window locks and hides the vault when the platform tray is available; quitting exits the process.
@@ -86,13 +105,18 @@ npm run tauri -- icon app-icon.svg
 npm run tauri -- dev
 ```
 
-Run `npm run build`, `node --test tests/*.test.mts` and `cargo test --manifest-path src-tauri/Cargo.toml` for checks. Build installers with `npm run tauri -- build`. CI publishes unsigned preview installers when all four platform jobs succeed.
+Run `npm run build`, `node --experimental-strip-types --test tests/*.test.mts` and `cargo test --manifest-path src-tauri/Cargo.toml` for checks. Build installers with `npm run tauri -- build`. CI publishes unsigned preview installers when all four platform jobs succeed.
 
 ## Updates and privacy
 Non-profit, local-first software developed by [Dado Estudio](https://www.dadoestudio.com/) · Luis Santiago. The update checker reads the public Dado release catalogue (application ID 3 only) without sending vault contents, device IDs or analytics. The connection itself may be logged by the service provider. Downloads open official GitHub release assets on explicit request; unsigned preview builds are not automatically installed.
+
+## Dado Suite
+
+[DadoDatabase](https://github.com/LuisSantiago/DadoDatabase) · [DadoNotes](https://github.com/LuisSantiago/DadoNotes)
 
 ## Feedback and support
 
 [Report an issue](https://github.com/LuisSantiago/DadoPass/issues) · [Dado Estudio](https://www.dadoestudio.com/)
 
 Do not include real credentials, vault files, backup files or unredacted imports in a report.
+

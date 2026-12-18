@@ -1,0 +1,10 @@
+DadoPass portable executable (Windows x64)
+
+Extract this ZIP into a folder, then run DadoPass.exe. The app requires the
+Microsoft Edge WebView2 Runtime. This is an unsigned development preview;
+keep operating-system security protections enabled.
+
+This portable executable does not relocate your vault or app settings. It uses
+the same OS application-data directory as the installed app. To move your vault
+between devices, use encrypted export/import or the explicit encrypted folder
+exchange; never copy an unlocked vault's secrets to a plaintext directory.
