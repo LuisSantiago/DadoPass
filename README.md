@@ -1,13 +1,64 @@
-# DadoPass 0.3.0 preview
-Local-first desktop password manager for Windows, macOS and Linux. Green-themed interface, light/dark/system themes, English, Spanish, French, German, Italian and Portuguese.
+<p align="center">
+  <img src="app-icon.svg" width="120" alt="DadoPass logo">
+</p>
+
+<h1 align="center">DadoPass</h1>
+<p align="center"><strong>Your passwords stay on your device.</strong><br>
+A local-first desktop password manager for Windows, macOS and Linux.</p>
+
+<p align="center">
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/tag/v0.3.0-preview"><img alt="Published preview 0.3.0" src="https://img.shields.io/badge/Preview-v0.3.0-087D50?style=flat-square&logo=github&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/actions/workflows/build.yml"><img alt="Build status" src="https://github.com/LuisSantiago/DadoPass/actions/workflows/build.yml/badge.svg"></a>
+</p>
+
+<p align="center">
+  <a href="https://www.dadoestudio.com/"><img alt="Dado Estudio website" src="https://img.shields.io/badge/Dado-Estudio-087D50?style=for-the-badge"></a>
+  <a href="https://github.com/sponsors/LuisSantiago"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-Sponsor-087D50?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
+</p>
 
 ## Download
-[Preview releases](https://github.com/LuisSantiago/DadoPass/releases) · [Build status](https://github.com/LuisSantiago/DadoPass/actions)
+
+**Current published preview: v0.3.0.** Choose your platform to download the installer directly.
+
+<p>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.3.0-preview/DadoPass_0.3.0_x64_en-US.msi"><img alt="Download Windows x64 MSI" src="https://img.shields.io/badge/Windows-MSI%20x64-087D50?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xIDFoMTB2MTBIMXpNMTMgMWgxMHYxMEgxM3pNMSAxM2gxMHYxMEgxek0xMyAxM2gxMHYxMEgxM3oiLz48L3N2Zz4%3D&logoColor=white"></a>
+</p>
+<p>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.3.0-preview/DadoPass_0.3.0_aarch64.dmg"><img alt="Download macOS Apple Silicon DMG" src="https://img.shields.io/badge/macOS-Apple%20Silicon%20DMG-087D50?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.3.0-preview/DadoPass_0.3.0_x64.dmg"><img alt="Download macOS Intel DMG" src="https://img.shields.io/badge/macOS-Intel%20DMG-4E4E4D?style=for-the-badge&logo=apple&logoColor=white"></a>
+</p>
+<p>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.3.0-preview/DadoPass_0.3.0_amd64.AppImage"><img alt="Download Linux x64 AppImage" src="https://img.shields.io/badge/Linux-AppImage%20x64-087D50?style=for-the-badge&logo=linux&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.3.0-preview/DadoPass_0.3.0_amd64.deb"><img alt="Download Linux x64 DEB" src="https://img.shields.io/badge/Linux-DEB%20x64-4E4E4D?style=for-the-badge&logo=linux&logoColor=white"></a>
+</p>
+
+[Verify SHA-256 checksums](https://github.com/LuisSantiago/DadoPass/releases/download/v0.3.0-preview/SHA256SUMS.txt) · [Other versions and release notes](https://github.com/LuisSantiago/DadoPass/releases)
+
+**Unsigned development preview.** DadoPass has not been independently audited. Test only with fictitious credentials, including imports and backup restores. Keep OS protections enabled.
+
+## A local vault for passwords and more
+
+Keep logins, secure notes, cards, identities and API keys in separate folders or vaults. DadoPass does not offer a cloud account or a browser extension.
 
 ## Features
-Encrypted local vault, master password, favorites, folders, trash, search, login/secure note/card/identity/API key categories, custom fields, password history, password generator, TOTP, local security audit, encrypted backup export/import and CSV import. System tray with lock on close, explicit quit, single-instance reopening, session-only PIN unlock, configurable auto-lock and clipboard expiry, item sorting and type filters, bulk move/favorite/duplicate/trash/restore, folder management, automatic TOTP refresh, numeric PIN generator and Bitwarden JSON import. No cloud, telemetry or browser extension.
 
-## New in 0.3.0
+| Vault | Everyday use | Import and recovery |
+| --- | --- | --- |
+| Independent local vaults, favorites, folders and Trash | Tray lock, session-only PIN, auto-lock and clipboard expiry | Encrypted backup export/import and rotating encrypted snapshots |
+| Custom fields, password history and encrypted attachments | Password, PIN and passphrase generator; TOTP | KeePass KDBX, supported CSV and Bitwarden JSON import |
+| Search, sort, filter and bulk actions | Local checks for duplicates, missing TOTP and insecure URLs | Restore deleted items or previous passwords |
+
+**Interface:** English, Spanish, French, German, Italian and Portuguese, with light, dark and system themes.
+
+## Getting started
+
+1. Create a vault with a master password and add a fictitious entry.
+2. Lock and reopen it. Use **Ctrl + Alt + P** on Windows/Linux or **Cmd + Alt + P** on macOS for quick search where global shortcuts are supported.
+3. Export an encrypted backup and test restoring it before relying on backup or import behavior. Keep the original export until migration has been verified.
+
+## Changelog
+
+### 0.3.0 — Multiple vaults and local recovery
 
 - Shared localized Dado Suite welcome and update check, optional startup display, version status, and explicit download or skip.
 - Multiple independent local vaults, each with its own master password. Vault names are non-secret local preferences; the existing vault remains the default.
@@ -25,8 +76,23 @@ The optional quick unlock PIN accepts four or more characters (letters, digits a
 
 Argon2id (64 MiB, 3 iterations) and XChaCha20-Poly1305 authenticated encryption, random nonces, atomic file replacement, backend auto-lock after five minutes and clipboard clearing after 30 seconds or on normal lock/exit if unchanged. Password history is encrypted with the vault. CSV and Bitwarden unencrypted JSON imports are plaintext; remove those files securely when no longer needed. Exports use the vault master password. This is an unsigned development preview, not independently audited. Do not use for important secrets until reviewed and tested. No protection against compromised operating systems, keyloggers or memory inspection. Clipboard managers may retain copies.
 
-## Build
-Install Tauri prerequisites, Node 22 and Rust stable. Run npm install, npm run tauri -- icon app-icon.svg, npm run build, node --test tests/*.test.mts, cargo test --manifest-path src-tauri/Cargo.toml, npm run tauri -- build. CI publishes unsigned preview installers after all four platform jobs succeed.
+## Build from source
+
+Install Node.js 22, stable Rust and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
+
+```bash
+npm install
+npm run tauri -- icon app-icon.svg
+npm run tauri -- dev
+```
+
+Run `npm run build`, `node --test tests/*.test.mts` and `cargo test --manifest-path src-tauri/Cargo.toml` for checks. Build installers with `npm run tauri -- build`. CI publishes unsigned preview installers when all four platform jobs succeed.
 
 ## Updates and privacy
 Non-profit, local-first software developed by [Dado Estudio](https://www.dadoestudio.com/) · Luis Santiago. The update checker reads the public Dado release catalogue (application ID 3 only) without sending vault contents, device IDs or analytics. The connection itself may be logged by the service provider. Downloads open official GitHub release assets on explicit request; unsigned preview builds are not automatically installed.
+
+## Feedback and support
+
+[Report an issue](https://github.com/LuisSantiago/DadoPass/issues) · [Dado Estudio](https://www.dadoestudio.com/)
+
+Do not include real credentials, vault files, backup files or unredacted imports in a report.
