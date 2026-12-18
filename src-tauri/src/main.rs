@@ -1,4 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod suite;
 mod vault;
 use vault::{Entry,Vault,Summary,R};
 use std::{fs::{self,File,OpenOptions},path::PathBuf,sync::Mutex,time::{Duration,Instant}};
@@ -11,7 +12,8 @@ use hmac::{Hmac,Mac};
 use sha1::Sha1;
 
 struct Session { vault:Vault,key:Zeroizing<[u8;32]>,salt:[u8;16],last:Instant }
-struct Store { path:PathBuf, inner:Mutex<Option<Session>>, _lock:File }
+struct ClipboardLease { generation:u64, text:Option<Zeroizing<String>> }
+struct Store { path:PathBuf, inner:Mutex<Option<Session>>, clipboard:Mutex<ClipboardLease>, _lock:File }
 impl Store {
     fn with<T>(&self,f:impl FnOnce(&mut Session)->R<T>)->R<T>{
         let mut g=self.inner.lock().map_err(|_|"locked")?;
@@ -37,7 +39,7 @@ impl Store {
     let (vault,key,salt)=vault::unseal(&vault::read(&store.path)?,&p)?;
     *g=Some(Session{vault,key,salt,last:Instant::now()});Ok(())
 }
-#[tauri::command] fn lock(store:State<Store>)->R<()>{*store.inner.lock().map_err(|_|"locked")?=None;Ok(())}
+#[tauri::command] fn lock(app:AppHandle,store:State<Store>)->R<()>{*store.inner.lock().map_err(|_|"locked")?=None;clear_owned_clipboard(&app,&store,None);Ok(())}
 #[tauri::command] fn list(store:State<Store>)->R<(Vec<Summary>,Vec<String>)>{store.with(|s|Ok((s.vault.entries.iter().map(Summary::from).collect(),s.vault.folders.clone())))}
 #[tauri::command] fn get_entry(store:State<Store>,id:String)->R<Entry>{store.with(|s|s.vault.entries.iter().find(|e|e.id==id).cloned().ok_or("not_found".into()))}
 #[tauri::command] fn save_entry(store:State<Store>,mut entry:Entry)->R<String>{
@@ -101,8 +103,12 @@ fn code(secret:&str,now:u64)->R<String>{
 #[tauri::command] fn totp(store:State<Store>,id:String)->R<String>{store.with(|s|{let e=s.vault.entries.iter().find(|e|e.id==id).ok_or("not_found")?;code(&e.totp,vault::now())})}
 #[tauri::command] fn copy_field(app:AppHandle,store:State<Store>,id:String,field:String)->R<()>{
     let text=Zeroizing::new(store.with(|s|{let e=s.vault.entries.iter().find(|e|e.id==id).ok_or("not_found")?;match field.as_str(){"username"=>Ok(e.username.clone()),"password"=>Ok(e.password.clone()),"url"=>Ok(e.url.clone()),"totp"=>code(&e.totp,vault::now()),_=>Err("invalid_data".into())}})?);
-    app.clipboard().write_text(text.as_str()).map_err(|_|"clipboard_failed")?;
-    std::thread::spawn(move||{std::thread::sleep(Duration::from_secs(30));if app.clipboard().read_text().ok().is_some_and(|v|v==*text){let _=app.clipboard().clear();}});
+    let generation={
+        let mut lease=store.clipboard.lock().map_err(|_|"clipboard_failed")?;
+        app.clipboard().write_text(text.as_str()).map_err(|_|"clipboard_failed")?;
+        lease.generation=lease.generation.wrapping_add(1);lease.text=Some(text);lease.generation
+    };
+    std::thread::spawn(move||{std::thread::sleep(Duration::from_secs(30));let store=app.state::<Store>();clear_owned_clipboard(&app,&store,Some(generation));});
     Ok(())
 }
 #[derive(serde::Serialize)] struct Audit { weak:Vec<String>, reused:Vec<String>, old:Vec<String> }
@@ -111,13 +117,21 @@ fn code(secret:&str,now:u64)->R<String>{
     let mut counts=std::collections::HashMap::new();for e in &active{*counts.entry(e.password.as_str()).or_insert(0usize)+=1;}
     Ok(Audit{weak:active.iter().filter(|e|e.password.chars().count()<12||e.password.chars().all(|c|c==e.password.chars().next().unwrap_or(' '))).map(|e|e.id.clone()).collect(),reused:active.iter().filter(|e|counts[e.password.as_str()]>1).map(|e|e.id.clone()).collect(),old:active.iter().filter(|e|vault::now().saturating_sub(e.updated)>365*86400).map(|e|e.id.clone()).collect()})
 })}
+fn clear_owned_clipboard(app:&AppHandle,store:&Store,generation:Option<u64>){
+    if let Ok(mut lease)=store.clipboard.lock(){
+        if generation.is_some_and(|id|id!=lease.generation){return;}
+        if let Some(text)=lease.text.take(){if app.clipboard().read_text().ok().is_some_and(|value|value==*text){let _=app.clipboard().clear();}}
+    }
+}
+#[tauri::command]
+fn quit_application(app:AppHandle,store:State<Store>){if let Ok(mut g)=store.inner.lock(){*g=None;}clear_owned_clipboard(&app,&store,None);app.exit(0);}
 fn main(){
-    tauri::Builder::default().plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_clipboard_manager::init())
+    tauri::Builder::default().plugin(tauri_plugin_opener::init()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_clipboard_manager::init())
         .setup(|app|{
             let dir=app.path().app_data_dir()?;fs::create_dir_all(&dir)?; #[cfg(unix)] {use std::os::unix::fs::PermissionsExt;fs::set_permissions(&dir,fs::Permissions::from_mode(0o700))?;}
             let file=OpenOptions::new().read(true).write(true).create(true).truncate(false).open(dir.join("vault.lock"))?;
             file.try_lock_exclusive()?;
-            app.manage(Store{path:dir.join("vault.dadopass"),inner:Mutex::new(None),_lock:file});
+            app.manage(Store{path:dir.join("vault.dadopass"),inner:Mutex::new(None),clipboard:Mutex::new(ClipboardLease{generation:0,text:None}),_lock:file});
             let handle=app.handle().clone();
             std::thread::spawn(move||loop{
                 std::thread::sleep(Duration::from_secs(2));
@@ -126,7 +140,7 @@ fn main(){
             });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![status,create_vault,unlock,lock,list,get_entry,save_entry,action,add_folder,rename_folder,delete_folder,export_vault,import_vault,change_password,generate_password,totp,copy_field,audit])
+        .invoke_handler(tauri::generate_handler![suite::suite_build_info,suite::suite_releases,quit_application,status,create_vault,unlock,lock,list,get_entry,save_entry,action,add_folder,rename_folder,delete_folder,export_vault,import_vault,change_password,generate_password,totp,copy_field,audit])
         .run(tauri::generate_context!()).expect("DadoPass startup failed");
 }
 #[cfg(test)] mod tests{#[test] fn totp_vector(){assert_eq!(super::code("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",59).unwrap(),"287082");}}
