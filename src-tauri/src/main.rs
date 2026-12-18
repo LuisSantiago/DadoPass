@@ -5,6 +5,7 @@ mod quick_pin;
 mod advanced;
 mod browser;
 mod integrations;
+mod biometric;
 use vault::{Entry,Vault,Summary,R};
 use std::{fs::{self,File,OpenOptions},path::PathBuf,sync::{Mutex,atomic::{AtomicU64,AtomicBool,Ordering}},time::{Duration,Instant}};
 use tauri::{Manager,State,Emitter,AppHandle,menu::{Menu,MenuItem},tray::TrayIconBuilder};
@@ -18,7 +19,7 @@ use sha1::Sha1;
 
 struct Session { vault:Vault,key:Zeroizing<[u8;32]>,salt:[u8;16],last:Instant }
 struct ClipboardLease { generation:u64, text:Option<Zeroizing<String>> }
-struct Store { root:PathBuf, path:Mutex<PathBuf>, inner:Mutex<Option<Session>>, clipboard:Mutex<ClipboardLease>, pin:Mutex<Option<quick_pin::QuickPin>>, idle:AtomicU64, clip_seconds:AtomicU64, tray:AtomicBool, automatic_backup:AtomicBool, _lock:File }
+struct Store { root:PathBuf, path:Mutex<PathBuf>, inner:Mutex<Option<Session>>, clipboard:Mutex<ClipboardLease>, pin:Mutex<Option<quick_pin::QuickPin>>, idle:AtomicU64, clip_seconds:AtomicU64, tray:AtomicBool, automatic_backup:AtomicBool, bio:Mutex<Option<biometric::Lease>>, bio_epoch:AtomicU64, _lock:File }
 impl Store {
     fn path(&self)->R<PathBuf>{Ok(self.path.lock().map_err(|_|"locked")?.clone())}
     fn with<T>(&self,f:impl FnOnce(&mut Session)->R<T>)->R<T>{
@@ -47,7 +48,7 @@ impl Store {
 #[tauri::command] fn select_vault(app:AppHandle,store:State<Store>,id:String)->R<bool>{
     let inner=store.inner.lock().map_err(|_|"locked")?;
     if inner.is_some(){return Err("locked".into());}
-    app.state::<browser::BrowserBridge>().disable();
+    app.state::<browser::BrowserBridge>().disable();biometric::invalidate(&store,true);
     let path=if id=="default"{store.root.join("vault.dadopass")}else{
         if uuid::Uuid::parse_str(&id).is_err(){return Err("invalid_data".into());}
         let dir=store.root.join("vaults").join(id);fs::create_dir_all(&dir).map_err(|_|"write_failed")?;
@@ -141,7 +142,7 @@ impl Store {
 #[tauri::command] fn change_password(app:AppHandle,store:State<Store>,current:String,password:String)->R<()>{
     let p=Zeroizing::new(password);let c=Zeroizing::new(current);if p.chars().count()<12{return Err("short_password".into());}
     store.with(|s|{vault::unseal(&vault::read(&store.path()?)?,&c)?;let salt=vault::salt();let key=vault::derive(&p,&salt)?;
-        if store.automatic_backup.load(Ordering::Relaxed){advanced::backup(&store.path()?)?;}vault::atomic(&store.path()?,&vault::seal(&s.vault,&key,&salt)?,false)?;s.key=key;s.salt=salt;app.state::<browser::BrowserBridge>().disable();*store.pin.lock().map_err(|_|"locked")?=None;Ok(())})
+        if store.automatic_backup.load(Ordering::Relaxed){advanced::backup(&store.path()?)?;}vault::atomic(&store.path()?,&vault::seal(&s.vault,&key,&salt)?,false)?;s.key=key;s.salt=salt;app.state::<browser::BrowserBridge>().disable();biometric::invalidate(&store,true);*store.pin.lock().map_err(|_|"locked")?=None;Ok(())})
 }
 #[tauri::command] fn generate_passphrase(words:usize)->R<String>{advanced::passphrase(words)}
 #[tauri::command] fn configure_backup(store:State<Store>,enabled:bool){store.automatic_backup.store(enabled,Ordering::Relaxed);}
@@ -216,8 +217,8 @@ fn clear_owned_clipboard(app:&AppHandle,store:&Store,generation:Option<u64>){
     }
 }
 #[tauri::command]
-fn quit_application(app:AppHandle,store:State<Store>){secure_lock(&app,&store);if let Ok(mut p)=store.pin.lock(){*p=None;}app.exit(0);}
-fn secure_lock(app:&AppHandle,store:&Store){if let Ok(mut g)=store.inner.lock(){*g=None;app.state::<browser::BrowserBridge>().disable();clear_owned_clipboard(app,store,None);}let _=app.emit("vault-locked",());}
+fn quit_application(app:AppHandle,store:State<Store>){secure_lock(&app,&store);biometric::invalidate(&store,true);if let Ok(mut p)=store.pin.lock(){*p=None;}app.exit(0);}
+fn secure_lock(app:&AppHandle,store:&Store){if let Ok(mut g)=store.inner.lock(){*g=None;biometric::invalidate(store,false);app.state::<browser::BrowserBridge>().disable();clear_owned_clipboard(app,store,None);}let _=app.emit("vault-locked",());}
 fn show_window(app:&AppHandle){if let Some(w)=app.get_webview_window("main"){let _=w.show();let _=w.unminimize();let _=w.set_focus();}}
 #[tauri::command] fn close_to_tray(app:AppHandle,store:State<Store>)->R<()>{if !store.tray.load(Ordering::Relaxed){quit_application(app,store);return Ok(());}secure_lock(&app,&store);if let Some(w)=app.get_webview_window("main"){w.hide().map_err(|_|"window_failed")?;}Ok(())}
 fn install_tray(app:&tauri::App)->tauri::Result<()>{
@@ -232,13 +233,15 @@ fn install_tray(app:&tauri::App)->tauri::Result<()>{
     tray.build(app)?;Ok(())
 }
 fn main(){
-    tauri::Builder::default().plugin(tauri_plugin_single_instance::init(|app,_,_|show_window(app))).plugin(tauri_plugin_global_shortcut::Builder::new().with_handler(|app,_,event|{if event.state()==ShortcutState::Pressed{show_window(app);let _=app.emit("quick-search",());}}).build()).plugin(tauri_plugin_opener::init()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_clipboard_manager::init())
-        .setup(|app|{
+    let builder=tauri::Builder::default().plugin(tauri_plugin_single_instance::init(|app,_,_|show_window(app))).plugin(tauri_plugin_global_shortcut::Builder::new().with_handler(|app,_,event|{if event.state()==ShortcutState::Pressed{show_window(app);let _=app.emit("quick-search",());}}).build()).plugin(tauri_plugin_opener::init()).plugin(tauri_plugin_dialog::init()).plugin(tauri_plugin_clipboard_manager::init());
+    #[cfg(any(target_os="windows",target_os="macos"))]
+    let builder=builder.plugin(tauri_plugin_biometry::init());
+    builder.setup(|app|{
             let dir=app.path().app_data_dir()?;fs::create_dir_all(&dir)?; #[cfg(unix)] {use std::os::unix::fs::PermissionsExt;fs::set_permissions(&dir,fs::Permissions::from_mode(0o700))?;}
             let file=OpenOptions::new().read(true).write(true).create(true).truncate(false).open(dir.join("vault.lock"))?;
             file.try_lock_exclusive()?;
             app.manage(browser::BrowserBridge::default());
-            app.manage(Store{root:dir.clone(),path:Mutex::new(dir.join("vault.dadopass")),inner:Mutex::new(None),clipboard:Mutex::new(ClipboardLease{generation:0,text:None}),pin:Mutex::new(None),idle:AtomicU64::new(300),clip_seconds:AtomicU64::new(30),tray:AtomicBool::new(false),automatic_backup:AtomicBool::new(true),_lock:file});
+            app.manage(Store{root:dir.clone(),path:Mutex::new(dir.join("vault.dadopass")),inner:Mutex::new(None),clipboard:Mutex::new(ClipboardLease{generation:0,text:None}),pin:Mutex::new(None),idle:AtomicU64::new(300),clip_seconds:AtomicU64::new(30),tray:AtomicBool::new(false),automatic_backup:AtomicBool::new(true),bio:Mutex::new(None),bio_epoch:AtomicU64::new(0),_lock:file});
             if let Ok(shortcut)="CommandOrControl+Alt+P".parse::<Shortcut>(){let _=app.global_shortcut().register(shortcut);}
             if install_tray(app).is_ok(){app.state::<Store>().tray.store(true,Ordering::Relaxed);}
             let handle=app.handle().clone();
@@ -251,13 +254,14 @@ fn main(){
                     // the session even on systems whose monotonic clock pauses in sleep.
                     let interrupted=now.duration_since(wall).map_or(true,|gap|gap>Duration::from_secs(8));wall=now;
                     let store=handle.state::<Store>();
-                    let expired=if let Ok(mut g)=store.inner.lock(){if g.as_ref().is_some_and(|s|interrupted||s.last.elapsed()>=Duration::from_secs(store.idle.load(Ordering::Relaxed))){*g=None;handle.state::<browser::BrowserBridge>().disable();clear_owned_clipboard(&handle,&store,None);true}else{false}}else{false};
+                    biometric::expire(&store);
+                    let expired=if let Ok(mut g)=store.inner.lock(){if interrupted{biometric::invalidate(&store,true);}if g.as_ref().is_some_and(|s|interrupted||s.last.elapsed()>=Duration::from_secs(store.idle.load(Ordering::Relaxed))){*g=None;biometric::invalidate(&store,false);handle.state::<browser::BrowserBridge>().disable();clear_owned_clipboard(&handle,&store,None);true}else{false}}else{false};
                     if expired{let _=handle.emit("vault-locked",());}
                 }
             });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![suite::suite_build_info,suite::suite_releases,browser::enable_browser,browser::disable_browser,browser::browser_status,browser::copy_browser_pairing,integrations::read_totp_qr,integrations::sync_folder,quit_application,close_to_tray,pin_status,set_pin,disable_pin,unlock_pin,configure_security,configure_backup,list_backups,clear_backups,generate_passphrase,attach_file,remove_attachment,export_attachment,generate_pin,vault_profiles,select_vault,status,create_vault,unlock,lock,list,get_entry,save_entry,action,add_folder,rename_folder,delete_folder,export_vault,import_vault,change_password,generate_password,totp,copy_field,audit])
+        .invoke_handler(tauri::generate_handler![suite::suite_build_info,suite::suite_releases,browser::enable_browser,browser::disable_browser,browser::browser_status,browser::copy_browser_pairing,integrations::read_totp_qr,integrations::sync_folder,biometric::biometric_status,biometric::enable_biometric,biometric::disable_biometric,biometric::unlock_biometric,quit_application,close_to_tray,pin_status,set_pin,disable_pin,unlock_pin,configure_security,configure_backup,list_backups,clear_backups,generate_passphrase,attach_file,remove_attachment,export_attachment,generate_pin,vault_profiles,select_vault,status,create_vault,unlock,lock,list,get_entry,save_entry,action,add_folder,rename_folder,delete_folder,export_vault,import_vault,change_password,generate_password,totp,copy_field,audit])
         .run(tauri::generate_context!()).expect("DadoPass startup failed");
 }
 #[cfg(test)] mod tests{#[test] fn totp_vector(){assert_eq!(super::code("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",59).unwrap(),"287082");}}

@@ -67,7 +67,12 @@ For **DadoDatabase**, create a Database entry with a compatible SQL connection U
 
 ## Changelog
 
-### 0.4.0 — Source preview; installers pending verification
+### 0.4.1 — Source preview; installers pending verification
+
+- Optional session-only Windows Hello / macOS Touch ID unlock, enrolled using the current vault master password and a native OS verification prompt. No biometric data, master password or key is written to disk by this feature. The app deliberately keeps the vault key in zeroizing process memory while enabled, even when locked, for up to eight hours. It is cleared on exit, disable, profile/password change or detected suspension. Restarting still requires the master password. Linux does not offer OS unlock. Windows Hello may use the OS PIN. Actual hardware verification requires desktop testing.
+- Additional native tests for synthetic QR decoding and biometric lease validity.
+
+### 0.4.0 — Local browser companion and folder exchange
 
 - Local Chromium companion with site-specific, user-initiated password filling and temporary pairing.
 - Offline import of TOTP secrets from PNG/JPEG QR images (one supported 6-digit, 30-second SHA-1 TOTP URI per image).
@@ -88,7 +93,7 @@ For **DadoDatabase**, create a Database entry with a compatible SQL connection U
 - Random 6–12-word passphrases using the [EFF large wordlist](https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt) (Electronic Frontier Foundation, 2016).
 - Password-protected KeePass KDBX import using the Rust keepass library, including standard entries, groups, custom fields and tags. KeePass keyfiles, attachments and prior revisions are not migrated. Browser and 1Password CSV imports accept recognized login columns; 1PUX is not supported. Always keep original exports until migration is verified.
 
-Biometric unlocking and actual WebAuthn passkey creation/signing are not implemented. Passkey references are only an inventory. The app deliberately does not pretend to be a platform authenticator or store OS biometric material.
+Actual WebAuthn website passkey creation/signing is not implemented. Passkey references are only an inventory. Optional process-session OS verification does not make DadoPass a website passkey provider. No biometric data is collected.
 
 ## Security
 The optional quick unlock PIN accepts four or more characters (letters, digits and symbols) after master-password authentication. It wraps the vault key in process memory only, is discarded when DadoPass exits or the master password changes, and is disabled after five unsuccessful attempts. The master password remains at least 12 characters and is required after a restart. Closing the window locks and hides the vault when the platform tray is available; quitting exits the process.

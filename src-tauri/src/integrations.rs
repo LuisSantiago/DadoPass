@@ -7,14 +7,20 @@ use zeroize::Zeroizing;
 
 // Read a QR from a user-selected image; no camera permissions or internet access.
 #[tauri::command]
-pub async fn read_totp_qr(path:String)->R<String>{
+pub async fn read_totp_qr(app:AppHandle,path:String)->R<String>{
     tauri::async_runtime::spawn_blocking(move||{
+        let store=app.state::<Store>();store.peek(|_|Ok(()))?;
         let file=fs::File::open(path).map_err(|_|"read_failed")?;
         if !file.metadata().map_err(|_|"read_failed")?.is_file(){return Err("invalid_file".into());}
         let mut bytes=Zeroizing::new(Vec::new());
         file.take(10*1024*1024+1).read_to_end(&mut *bytes).map_err(|_|"read_failed")?;
         if bytes.len()>10*1024*1024{return Err("file_too_large".into());}
-        let mut reader=image::ImageReader::new(Cursor::new(bytes.as_slice())).with_guessed_format().map_err(|_|"invalid_qr")?;
+        let uri=Zeroizing::new(decode_totp_qr(bytes.as_slice())?);
+        store.peek(|_|Ok(uri.to_string()))
+    }).await.map_err(|_|"invalid_qr".to_string())?
+}
+fn decode_totp_qr(bytes:&[u8])->R<String>{
+        let mut reader=image::ImageReader::new(Cursor::new(bytes)).with_guessed_format().map_err(|_|"invalid_qr")?;
         if !matches!(reader.format(),Some(image::ImageFormat::Png|image::ImageFormat::Jpeg)){return Err("invalid_qr".into());}
         let mut limits=image::Limits::default();limits.max_image_width=Some(4096);limits.max_image_height=Some(4096);limits.max_alloc=Some(64*1024*1024);reader.limits(limits);
         let img=reader.decode().map_err(|_|"invalid_qr")?.to_luma8();
@@ -30,7 +36,6 @@ pub async fn read_totp_qr(path:String)->R<String>{
             }
         }
         valid.map(|s|s.to_string()).ok_or("invalid_totp_qr".into())
-    }).await.map_err(|_|"invalid_qr".to_string())?
 }
 pub fn database_url(e:&Entry)->R<String>{
     if e.kind!="database"{return Err("invalid_data".into());}
@@ -131,6 +136,13 @@ mod tests{
         let a=entry("entry","example",1);let mut b=a.clone();b.deleted=true;b.updated=2;
         let (merged,_)=merge(&Vault{entries:vec![a],folders:vec![]},&Vault{entries:vec![b],folders:vec![]}).unwrap();
         assert_eq!(merged.entries.len(),2);assert!(merged.entries.iter().any(|e|e.deleted));assert!(merged.entries.iter().any(|e|!e.deleted));
+    }
+    #[test]fn offline_qr_decodes_only_supported_totp(){
+        let bytes=data_encoding::BASE64.decode(include_str!("test_totp_qr.b64").trim().as_bytes()).unwrap();
+        let uri=decode_totp_qr(&bytes).unwrap();
+        assert_eq!(uri,"otpauth://totp/DadoPass:Synthetic?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=DadoPass");
+        assert_eq!(crate::code(&uri,59).unwrap(),"287082");
+        assert!(decode_totp_qr(b"not an image").is_err());
     }
     #[test]fn database_components_are_encoded(){
         let mut e=Entry::default();e.kind="database".into();e.username="a@b".into();e.password="p:#/?".into();
