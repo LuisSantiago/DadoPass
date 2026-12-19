@@ -6,7 +6,9 @@ $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 $app = 'DadoPass'
 $exe = 'dadopass.exe'
-$version = (Get-Content 'package.json' -Raw | ConvertFrom-Json).version
+$versionMatch = Select-String -Path 'native/Cargo.toml' -Pattern '^version = "([^"]+)"$' | Select-Object -First 1
+if (!$versionMatch) { throw 'Native Cargo package version not found.' }
+$version = $versionMatch.Matches[0].Groups[1].Value
 $parts = $version.Split('.')
 if ($parts.Count -ne 3 -or ($parts | Where-Object { $_ -notmatch '^\d+$' })) { throw 'Expected a semantic version with three numeric parts.' }
 $packageVersion = $env:STORE_PACKAGE_VERSION
@@ -27,7 +29,7 @@ if ($provided -eq 0) {
 }
 if ($name -notmatch '^[A-Za-z0-9.-]{3,50}$') { throw 'Invalid package identity name.' }
 if ($Target -ne 'x86_64-pc-windows-msvc') { throw 'This script currently packages x64 Windows only.' }
-$source = "src-tauri/target/$Target/release/$exe"
+$source = "native/target/$Target/release/$exe"
 if (!(Test-Path -LiteralPath $source)) { throw "Missing application executable: $source" }
 $stage = Join-Path ([System.IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString())
 $assets = Join-Path $stage 'Assets'
@@ -36,7 +38,7 @@ $outDir = (Resolve-Path $Output).Path
 try {
   Copy-Item -LiteralPath $source -Destination (Join-Path $stage $exe)
   Add-Type -AssemblyName System.Drawing
-  $image = [System.Drawing.Image]::FromFile((Resolve-Path 'src-tauri/icons/128x128@2x.png').Path)
+  $image = [System.Drawing.Image]::FromFile((Resolve-Path 'native/assets/icon.png').Path)
   try {
     foreach ($asset in @(@{Name='Square150x150Logo.png';Size=150},@{Name='Square44x44Logo.png';Size=44},@{Name='StoreLogo.png';Size=50})) {
       $bitmap = [System.Drawing.Bitmap]::new($asset.Size,$asset.Size)

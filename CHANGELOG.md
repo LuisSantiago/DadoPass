@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.0] - Native Slint development preview
+
+- Replace the embedded webview with a Rust/Slint software-rendered desktop UI on the default build.
+- Share the existing encrypted file format, KDF, backups and local browser bridge; preserve the legacy Tauri workflow for comparison.
+- Add native About and feedback screens, a paginated vault and separate native preferences.
+- Build Windows portable ZIP and configurable MSIX, Linux DEB and tar.gz, and Intel/Apple Silicon macOS DMG.
+- Native preview does not yet include OS biometric unlock or all legacy translations. Real-world memory and platform UI testing are pending.
+
+
 ## [0.4.3] - 2026-12-19
 
 - Unify the About window and voluntary bug, suggestion and contact forms; align each request with the TrailBase record schema.

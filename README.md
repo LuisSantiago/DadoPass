@@ -16,6 +16,19 @@ A local-first desktop password manager for Windows, macOS and Linux.</p>
   <a href="https://github.com/sponsors/LuisSantiago"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-Sponsor-087D50?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
 </p>
 
+## Native Slint development preview (0.5.0)
+
+The `main` branch now builds DadoPass as a native Rust/Slint desktop app, using the software renderer and no embedded web browser. [Native build artifacts](https://github.com/LuisSantiago/DadoPass/actions/workflows/build.yml) target Windows x64, Linux x64 and macOS Intel/Apple Silicon. These are experimental builds for testing with dummy data. The existing published downloads below remain available.
+
+The encrypted vault format, Argon2id parameters and backup format are unchanged. Close the legacy app and make an encrypted backup before testing the native app. Native settings are stored separately. Windows Hello/Touch ID, the other four translations and some polish from the legacy interface are not yet in the native version. The legacy build remains available via the manual [Tauri workflow](https://github.com/LuisSantiago/DadoPass/actions/workflows/legacy-tauri.yml).
+
+```sh
+cargo run --locked --manifest-path native/Cargo.toml
+cargo test --locked --manifest-path native/Cargo.toml
+```
+
+See [native preview notes](docs/native.md) for build prerequisites, migration and memory measurement.
+
 ## Download
 
 **Current published preview: v0.4.2.** Choose your platform to download the installer directly.

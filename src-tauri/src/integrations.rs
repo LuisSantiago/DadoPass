@@ -2,13 +2,20 @@ use crate::{vault::{self,Entry,Vault,R},Store};
 use fs2::FileExt;
 use serde::Serialize;
 use std::{fs,io::{Cursor,Read},path::PathBuf};
+#[cfg(not(feature = "native"))]
 use tauri::{AppHandle,Manager};
+#[cfg(feature = "native")]
+use crate::host::AppHandle;
+#[cfg(not(feature = "native"))]
+use tauri::async_runtime;
+#[cfg(feature = "native")]
+use crate::host::async_runtime;
 use zeroize::Zeroizing;
 
 // Read a QR from a user-selected image; no camera permissions or internet access.
-#[tauri::command]
+#[cfg_attr(not(feature = "native"), tauri::command)]
 pub async fn read_totp_qr(app:AppHandle,path:String)->R<String>{
-    tauri::async_runtime::spawn_blocking(move||{
+    async_runtime::spawn_blocking(move||{
         let store=app.state::<Store>();store.peek(|_|Ok(()))?;
         let file=fs::File::open(path).map_err(|_|"read_failed")?;
         if !file.metadata().map_err(|_|"read_failed")?.is_file(){return Err("invalid_file".into());}
@@ -96,10 +103,10 @@ fn merge(local:&Vault,remote:&Vault)->R<(Vault,SyncResult)>{
     if result.entries.len()>100000{return Err("file_too_large".into());}
     Ok((result,stats))
 }
-#[tauri::command]
+#[cfg_attr(not(feature = "native"), tauri::command)]
 pub async fn sync_folder(app:AppHandle,path:String,password:String)->R<SyncResult>{
     let password=Zeroizing::new(password);
-    tauri::async_runtime::spawn_blocking(move||{
+    async_runtime::spawn_blocking(move||{
         let store=app.state::<Store>();
         store.with(|s|{
             // Require the currently selected vault's master password, not just its PIN.

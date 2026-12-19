@@ -14,14 +14,14 @@ fn packaged() -> bool {
 fn packaged() -> bool { false }
 
 
-#[tauri::command]
+#[cfg_attr(not(feature = "native"), tauri::command)]
 pub fn suite_build_info() -> Value {
     json!({"version":env!("CARGO_PKG_VERSION"),"platform":std::env::consts::OS,
         "arch":std::env::consts::ARCH,"build":if cfg!(debug_assertions){"debug"}else{"release"},
         "store":packaged(),"revision":option_env!("GITHUB_SHA").unwrap_or("local")})
 }
 
-#[tauri::command]
+#[cfg_attr(not(feature = "native"), tauri::command)]
 pub async fn suite_releases() -> Result<Vec<Value>, String> {
     // Limit the entire catalogue lookup, including pagination, so startup
     // remains responsive even if the server is unavailable.

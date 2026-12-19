@@ -1,0 +1,10 @@
+DadoPass native portable executable (Windows x64)
+
+Extract this ZIP into a folder, then run DadoPass.exe. No WebView2 runtime is
+required. This is an unsigned development preview; keep OS security
+protections enabled and test with fictitious credentials only.
+
+The portable executable uses the normal OS application-data directory
+(com.dado.pass); it does not store secrets next to the executable. Close any
+previous DadoPass instance and export an encrypted backup before testing.
+Use encrypted export/import to move vaults between installations.

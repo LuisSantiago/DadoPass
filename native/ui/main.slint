@@ -1,0 +1,374 @@
+import { Button, LineEdit, TextEdit, CheckBox, ComboBox, ListView, ScrollView, SpinBox, Palette, AboutSlint } from "std-widgets.slint";
+
+export struct VaultRow { id: string, title: string, subtitle: string, kind: string, favorite: bool, marked: bool }
+export struct DetailRow { name: string, value: string }
+export struct FileRow { id: string, name: string }
+
+component Heading inherits Text {
+    font-size: 19px; font-weight: 650; color: Palette.foreground;
+    vertical-alignment: center;
+}
+component Muted inherits Text {
+    font-size: 12px; color: Palette.foreground; opacity: 0.72; wrap: word-wrap;
+}
+component FieldLabel inherits Text {
+    font-size: 12px; font-weight: 550; color: Palette.foreground; vertical-alignment: center;
+}
+component SideButton inherits Button { horizontal-stretch: 1; min-height: 36px; }
+
+export component DadoTray inherits SystemTrayIcon {
+    icon: @image-url("../../app-icon.svg");
+    tooltip: "DadoPass";
+    callback show-vault();
+    callback lock-vault();
+    callback quit-vault();
+    Menu {
+        MenuItem { title: "DadoPass"; activated => { root.show-vault(); } }
+        MenuItem { title: "Lock / Bloquear"; activated => { root.lock-vault(); } }
+        MenuItem { title: "Quit / Salir"; activated => { root.quit-vault(); } }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "DadoPass";
+    icon: @image-url("../../app-icon.svg");
+    preferred-width: 1120px; preferred-height: 740px; min-width: 850px; min-height: 570px;
+    background: root.dark ? #111a16 : #f4f7f5;
+    default-font-size: 13px;
+    in-out property <bool> dark: true;
+    in-out property <bool> es: true;
+    in-out property <bool> unlocked;
+    in-out property <bool> exists;
+    in-out property <bool> busy;
+    in-out property <bool> fatal;
+    in-out property <bool> pin-mode;
+    in-out property <int> pin-remaining;
+    in-out property <string> version: "0.5.0";
+    in-out property <string> status;
+    in-out property <string> auth-password;
+    in-out property <string> auth-confirm;
+    in-out property <[string]> profiles;
+    in-out property <int> profile-index: 0;
+    in-out property <string> new-profile-name;
+    in-out property <string> panel: "vault";
+    in-out property <string> view: "all";
+    in-out property <string> query;
+    in-out property <[VaultRow]> rows;
+    in-out property <[string]> folders;
+    in-out property <int> folder-index: 0;
+    in-out property <string> page-text: "0";
+    in-out property <bool> prev-page;
+    in-out property <bool> next-page;
+    in-out property <bool> multi;
+    in-out property <string> selected-id;
+    in-out property <bool> selected-deleted;
+    in-out property <bool> selected-favorite;
+    in-out property <bool> editing;
+    in-out property <bool> dirty;
+    in-out property <string> item-title;
+    in-out property <string> item-kind: "login";
+    in-out property <string> item-user;
+    in-out property <string> item-password;
+    in-out property <string> item-url;
+    in-out property <string> item-notes;
+    in-out property <string> item-folder;
+    in-out property <string> item-tags;
+    in-out property <string> item-totp;
+    in-out property <string> item-expiry;
+    in-out property <string> otp;
+    in-out property <bool> revealed;
+    in-out property <[DetailRow]> fields;
+    in-out property <[FileRow]> attachments;
+    in-out property <[string]> history;
+    in-out property <string> field-name;
+    in-out property <string> field-value;
+    in-out property <string> folder-name;
+    in-out property <string> current-password;
+    in-out property <string> next-password;
+    in-out property <string> pin;
+    in-out property <string> integration-password;
+    in-out property <string> extension-id;
+    in-out property <bool> browser-active;
+    in-out property <int> idle-seconds: 300;
+    in-out property <int> clipboard-seconds: 30;
+    in-out property <bool> auto-backup: true;
+    in-out property <bool> lock-on-blur: false;
+    in-out property <bool> close-to-tray: false;
+    in-out property <bool> tray-available;
+    in-out property <bool> hotkey-available;
+    in-out property <int> password-length: 24;
+    in-out property <bool> upper: true;
+    in-out property <bool> digits: true;
+    in-out property <bool> symbols: true;
+    in-out property <[string]> backup-list;
+    in-out property <string> audit-text;
+    in-out property <[VaultRow]> audit-rows;
+    in-out property <string> update-text;
+    in-out property <string> feedback-kind: "bugs";
+    in-out property <string> feedback-email;
+    in-out property <string> feedback-title;
+    in-out property <string> feedback-message;
+    in-out property <string> confirm-text;
+    in-out property <bool> confirm-open;
+    callback command(string, string);
+    changed dark => { Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light; }
+    init => { Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light; }
+
+    if !root.unlocked && root.panel == "vault": VerticalLayout {
+        padding: 24px; spacing: 18px; alignment: center;
+        HorizontalLayout {
+            alignment: center;
+            Image { source: @image-url("../../app-icon.svg"); width: 48px; height: 48px; }
+            Heading { text: "DadoPass"; font-size: 28px; }
+        }
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 430px; background: root.dark ? #1c2822 : #ffffff; border-width: 1px; border-color: root.dark ? #34483c : #d8e6dd; border-radius: 12px;
+                VerticalLayout {
+                    padding: 24px; spacing: 12px;
+                    Heading { text: root.exists ? (root.es ? "Desbloquear caja fuerte" : "Unlock vault") : (root.es ? "Crear caja fuerte" : "Create vault"); }
+                    Muted { text: root.es ? "Tus contraseñas se cifran y guardan localmente." : "Your passwords are encrypted and stored locally."; }
+                    ComboBox { model: root.profiles; current-index <=> root.profile-index; enabled: !root.busy && !root.fatal; selected => { root.command("profile", ""); } }
+                    HorizontalLayout {
+                        LineEdit { text <=> root.new-profile-name; placeholder-text: root.es ? "Nombre de nueva caja" : "New vault name"; enabled: !root.busy; }
+                        Button { text: "+"; enabled: !root.busy && !root.fatal; clicked => { root.command("new-profile", ""); } }
+                    }
+                    LineEdit { text <=> root.auth-password; input-type: password; placeholder-text: root.pin-mode ? "PIN" : (root.es ? "Contraseña maestra" : "Master password"); enabled: !root.busy && !root.fatal; accepted => { root.command("authenticate", ""); } }
+                    if !root.exists: LineEdit { text <=> root.auth-confirm; input-type: password; placeholder-text: root.es ? "Confirmar contraseña (mín. 12 caracteres)" : "Confirm password (min. 12 characters)"; enabled: !root.busy; accepted => { root.command("authenticate", ""); } }
+                    if root.exists && root.pin-remaining > 0: Button { text: root.pin-mode ? (root.es ? "Usar contraseña maestra" : "Use master password") : (root.es ? "Usar PIN temporal" : "Use temporary PIN"); clicked => { root.command("toggle-pin", ""); } }
+                    Button { text: root.busy ? (root.es ? "Procesando…" : "Working…") : (root.exists ? (root.es ? "Desbloquear" : "Unlock") : (root.es ? "Crear" : "Create")); primary: true; enabled: !root.busy && !root.fatal && !root.auth-password.is-empty; clicked => { root.command("authenticate", ""); } }
+                    if !root.status.is-empty: Muted { text: root.status; }
+                    HorizontalLayout {
+                        Button { text: root.es ? "English" : "Español"; clicked => { root.command("language", ""); } }
+                        Button { text: root.dark ? (root.es ? "Claro" : "Light") : (root.es ? "Oscuro" : "Dark"); clicked => { root.command("theme", ""); } }
+                        Button { text: root.es ? "Información" : "About"; clicked => { root.command("locked-about", ""); } }
+                    }
+                }
+            }
+        }
+        Muted { text: "DadoPass v" + root.version + " · Slint / Rust"; horizontal-alignment: center; }
+    }
+
+    if root.unlocked || root.panel != "vault": VerticalLayout {
+        spacing: 0;
+        Rectangle {
+            height: 62px; background: root.dark ? #18251e : #ffffff;
+            HorizontalLayout {
+                padding-left: 18px; padding-right: 18px; spacing: 12px; alignment: center;
+                Image { source: @image-url("../../app-icon.svg"); width: 32px; height: 32px; }
+                Heading { text: "DadoPass"; font-size: 18px; }
+                Rectangle { horizontal-stretch: 1; }
+                if root.unlocked: LineEdit { text <=> root.query; placeholder-text: root.es ? "Buscar contraseñas..." : "Search passwords..."; enabled: !root.busy && !root.editing; edited => { root.command("search", ""); } }
+                if root.unlocked: Button { text: "+ " + (root.es ? "Nuevo" : "New"); primary: true; enabled: !root.busy; clicked => { root.command("new", ""); } }
+                Button { text: root.unlocked ? (root.es ? "Bloquear" : "Lock") : (root.es ? "Volver" : "Back"); clicked => { root.command(root.unlocked ? "lock" : "panel", "vault"); } }
+            }
+        }
+        HorizontalLayout {
+            spacing: 1px; vertical-stretch: 1;
+            if root.unlocked: Rectangle { width: 188px; background: root.dark ? #18251e : #ffffff;
+                VerticalLayout {
+                    padding: 12px; spacing: 8px; alignment: start;
+                    Muted { text: root.es ? "CAJA FUERTE" : "VAULT"; }
+                    SideButton { text: root.es ? "Todas las entradas" : "All entries"; checked: root.view == "all" && root.panel == "vault"; checkable: true; clicked => { root.command("view", "all"); } }
+                    SideButton { text: root.es ? "Favoritos" : "Favorites"; checked: root.view == "favorites" && root.panel == "vault"; checkable: true; clicked => { root.command("view", "favorites"); } }
+                    SideButton { text: root.es ? "Papelera" : "Trash"; checked: root.view == "trash" && root.panel == "vault"; checkable: true; clicked => { root.command("view", "trash"); } }
+                    Muted { text: root.es ? "CARPETAS" : "FOLDERS"; }
+                    ListView { min-height: 64px; vertical-stretch: 1;
+                        for folder[i] in root.folders: Button { height: 32px; text: folder; clicked => { root.command("view", "f:" + folder); } }
+                    }
+                    LineEdit { text <=> root.folder-name; placeholder-text: root.es ? "Nombre de carpeta" : "Folder name"; enabled: !root.busy; }
+                    HorizontalLayout {
+                        Button { text: "+"; clicked => { root.command("folder-add", ""); } }
+                        Button { text: root.es ? "Renombrar" : "Rename"; enabled: root.view.starts-with("f:"); clicked => { root.command("folder-rename", ""); } }
+                    }
+                    if root.view.starts-with("f:"): Button { text: root.es ? "Eliminar carpeta" : "Delete folder"; clicked => { root.command("folder-delete", ""); } }
+                    SideButton { text: root.es ? "Auditoría de seguridad" : "Security audit"; clicked => { root.command("audit", ""); } }
+                    SideButton { text: root.es ? "Configuración" : "Settings"; clicked => { root.command("panel", "settings"); } }
+                    SideButton { text: root.es ? "Información y soporte" : "About & support"; clicked => { root.command("panel", "about"); } }
+                    Muted { text: "v" + root.version; }
+                }
+            }
+            if root.panel == "vault": Rectangle {
+                width: 295px; background: root.dark ? #16211b : #ffffff;
+                VerticalLayout {
+                    padding: 10px; spacing: 8px;
+                    HorizontalLayout {
+                        Heading { text: root.es ? "Entradas" : "Entries"; }
+                        Rectangle { horizontal-stretch: 1; }
+                        CheckBox { text: root.es ? "Selección" : "Select"; checked <=> root.multi; toggled => { root.command("multi", ""); } }
+                    }
+                    if root.multi: HorizontalLayout {
+                        Button { text: root.es ? "Todas" : "All"; clicked => { root.command("mark-all", ""); } }
+                        Button { text: root.view == "trash" ? (root.es ? "Restaurar" : "Restore") : (root.es ? "Papelera" : "Trash"); clicked => { root.command("bulk", root.view == "trash" ? "restore" : "trash"); } }
+                    }
+                    if root.multi: HorizontalLayout {
+                        Button { text: root.es ? "Duplicar" : "Duplicate"; clicked => { root.command("bulk", "duplicate"); } }
+                        Button { text: root.es ? "Mover" : "Move"; clicked => { root.command("bulk", "move"); } }
+                        if root.view == "trash": Button { text: root.es ? "Borrar" : "Delete"; clicked => { root.command("bulk", "purge"); } }
+                    }
+                    ListView {
+                        for row[i] in root.rows: Rectangle {
+                            height: 60px; border-radius: 6px; background: root.selected-id == row.id || row.marked ? (root.dark ? #274b36 : #dff3e5) : (touch.has-hover ? (root.dark ? #25362b : #edf5ef) : transparent);
+                            HorizontalLayout {
+                                padding: 7px; spacing: 9px;
+                                Rectangle { width: 36px; height: 36px; border-radius: 8px; background: #258751;
+                                    Text { text: row.kind == "login" ? "•" : row.kind == "card" ? "▣" : "◇"; font-size: 20px; color: white; horizontal-alignment: center; vertical-alignment: center; }
+                                }
+                                VerticalLayout { spacing: 3px; alignment: center;
+                                    Text { text: row.title; font-weight: 600; color: Palette.foreground; overflow: elide; }
+                                    Text { text: row.subtitle; color: Palette.foreground; opacity: 0.7; font-size: 11px; overflow: elide; }
+                                }
+                                if row.favorite || row.marked: Text { text: row.marked ? "✓" : "★"; color: #259d5f; vertical-alignment: center; }
+                            }
+                            touch := TouchArea { clicked => { root.command("select", row.id); } }
+                        }
+                    }
+                    HorizontalLayout { Button { text: "‹"; enabled: root.prev-page; clicked => { root.command("page", "-1"); } } Muted { text: root.page-text; horizontal-alignment: center; vertical-alignment: center; } Button { text: "›"; enabled: root.next-page; clicked => { root.command("page", "1"); } } }
+                }
+            }
+            Rectangle {
+                horizontal-stretch: 1; background: root.dark ? #111a16 : #f6f8f6;
+                if root.panel == "vault" && root.selected-id.is-empty && !root.editing: VerticalLayout {
+                    padding: 26px; alignment: center;
+                    Image { source: @image-url("../../app-icon.svg"); height: 70px; width: 70px; }
+                    Heading { text: root.es ? "Selecciona una entrada" : "Select an entry"; horizontal-alignment: center; }
+                    Muted { text: root.es ? "O crea una nueva contraseña." : "Or create a new password."; horizontal-alignment: center; }
+                }
+                if root.panel == "vault" && (!root.selected-id.is-empty || root.editing): ScrollView {
+                    VerticalLayout {
+                        padding: 18px; spacing: 9px;
+                        HorizontalLayout {
+                            Heading { text: root.editing ? (root.es ? "Editar entrada" : "Edit entry") : root.item-title; overflow: elide; }
+                            if !root.editing && !root.selected-deleted: Button { text: "★"; checked: root.selected-favorite; checkable: true; clicked => { root.command("favorite", ""); } }
+                            if !root.editing && !root.selected-deleted: Button { text: root.es ? "Editar" : "Edit"; clicked => { root.command("edit", ""); } }
+                            if root.editing: Button { text: root.es ? "Guardar" : "Save"; primary: true; enabled: !root.busy && !root.item-title.is-empty; clicked => { root.command("save", ""); } }
+                            if root.editing: Button { text: root.es ? "Cancelar" : "Cancel"; clicked => { root.command("cancel", ""); } }
+                        }
+                        if root.editing: LineEdit { text <=> root.item-title; placeholder-text: root.es ? "Título" : "Title"; edited => { root.command("dirty", ""); } }
+                        FieldLabel { text: root.es ? "Tipo" : "Type"; }
+                        ComboBox { model: ["login","note","card","identity","api","ssh","license","wifi","database","recovery","certificate","document","passkey_reference"]; current-value <=> root.item-kind; enabled: root.editing; selected => { root.command("dirty", ""); } }
+                        FieldLabel { text: root.es ? "Usuario" : "Username"; }
+                        HorizontalLayout { LineEdit { text <=> root.item-user; read-only: !root.editing; edited => { root.command("dirty", ""); } } if !root.editing: Button { text: root.es ? "Copiar" : "Copy"; clicked => { root.command("copy", "username"); } } }
+                        FieldLabel { text: root.es ? "Contraseña" : "Password"; }
+                        HorizontalLayout {
+                            LineEdit { text <=> root.item-password; placeholder-text: !root.editing && !root.revealed ? "••••••••••••" : ""; input-type: root.revealed ? InputType.text : InputType.password; read-only: !root.editing; edited => { root.command("dirty", ""); } }
+                            Button { text: root.revealed ? (root.es ? "Ocultar" : "Hide") : (root.es ? "Mostrar" : "Show"); clicked => { root.command("reveal", ""); } }
+                            if !root.editing: Button { text: root.es ? "Copiar" : "Copy"; clicked => { root.command("copy", "password"); } }
+                        }
+                        if root.editing: HorizontalLayout { SpinBox { minimum: 12; maximum: 128; value <=> root.password-length; } CheckBox { text: "A-Z"; checked <=> root.upper; } CheckBox { text: "0-9"; checked <=> root.digits; } CheckBox { text: "!#"; checked <=> root.symbols; } Button { text: root.es ? "Generar" : "Generate"; clicked => { root.command("generate", "password"); } } }
+                        if root.editing: HorizontalLayout { Button { text: root.es ? "Frase segura" : "Passphrase"; clicked => { root.command("generate", "phrase"); } } Button { text: "PIN"; clicked => { root.command("generate", "pin"); } } }
+                        FieldLabel { text: "URL"; }
+                        HorizontalLayout { LineEdit { text <=> root.item-url; read-only: !root.editing; edited => { root.command("dirty", ""); } } if !root.editing: Button { text: root.es ? "Copiar" : "Copy"; clicked => { root.command("copy", "url"); } } }
+                        FieldLabel { text: root.es ? "Notas" : "Notes"; }
+                        TextEdit { text <=> root.item-notes; read-only: !root.editing; min-height: 78px; preferred-height: 90px; edited => { root.command("dirty", ""); } }
+                        HorizontalLayout { VerticalLayout { FieldLabel { text: root.es ? "Carpeta" : "Folder"; } LineEdit { text <=> root.item-folder; read-only: !root.editing; edited => { root.command("dirty", ""); } } } VerticalLayout { FieldLabel { text: root.es ? "Etiquetas" : "Tags"; } LineEdit { text <=> root.item-tags; read-only: !root.editing; edited => { root.command("dirty", ""); } } } }
+                        FieldLabel { text: root.es ? "Caducidad (AAAA-MM-DD)" : "Expiry (YYYY-MM-DD)"; }
+                        LineEdit { text <=> root.item-expiry; read-only: !root.editing; edited => { root.command("dirty", ""); } }
+                        FieldLabel { text: "TOTP"; }
+                        if root.editing: HorizontalLayout { LineEdit { text <=> root.item-totp; input-type: password; placeholder-text: root.es ? "Clave TOTP" : "TOTP secret"; edited => { root.command("dirty", ""); } } Button { text: "QR"; clicked => { root.command("qr", ""); } } }
+                        if !root.editing && !root.otp.is-empty: HorizontalLayout { Heading { text: root.otp; } Button { text: root.es ? "Copiar código" : "Copy code"; clicked => { root.command("copy", "totp"); } } }
+                        if root.item-kind == "database" && !root.editing: Button { text: root.es ? "Copiar para DadoDatabase" : "Copy for DadoDatabase"; clicked => { root.command("copy", "database_url"); } }
+                        FieldLabel { text: root.es ? "Campos personalizados" : "Custom fields"; }
+                        for field[i] in root.fields: HorizontalLayout { Text { text: field.name; color: Palette.foreground; vertical-alignment: center; overflow: elide; } if !root.editing: Button { text: root.es ? "Copiar" : "Copy"; clicked => { root.command("copy", "custom:" + i); } } if root.editing: Button { text: root.es ? "Editar" : "Edit"; clicked => { root.command("field-edit", "" + i); } } if root.editing: Button { text: "×"; clicked => { root.command("field-remove", "" + i); } } }
+                        if root.editing: HorizontalLayout { LineEdit { text <=> root.field-name; placeholder-text: root.es ? "Nombre" : "Name"; } LineEdit { text <=> root.field-value; input-type: password; placeholder-text: root.es ? "Valor" : "Value"; } Button { text: root.es ? "Añadir / actualizar" : "Add / update"; clicked => { root.command("field-save", ""); } } }
+                        if !root.editing: FieldLabel { text: root.es ? "Adjuntos cifrados" : "Encrypted attachments"; }
+                        if !root.editing: VerticalLayout { for file in root.attachments: HorizontalLayout { Text { text: file.name; color: Palette.foreground; overflow: elide; vertical-alignment: center; } Button { text: root.es ? "Exportar" : "Export"; clicked => { root.command("attachment-export", file.id); } } Button { text: "×"; clicked => { root.command("attachment-remove", file.id); } } } }
+                        if !root.editing && !root.selected-deleted: Button { text: root.es ? "Adjuntar archivo" : "Attach file"; clicked => { root.command("attachment-add", ""); } }
+                        if !root.editing: FieldLabel { text: root.es ? "Historial de contraseñas" : "Password history"; }
+                        if !root.editing: VerticalLayout { for previous[i] in root.history: HorizontalLayout { Muted { text: previous; } Button { text: root.es ? "Copiar" : "Copy"; clicked => { root.command("copy", "history:" + i); } } } }
+                        if !root.editing: HorizontalLayout {
+                            if !root.selected-deleted: Button { text: root.es ? "Duplicar" : "Duplicate"; clicked => { root.command("item-action", "duplicate"); } }
+                            if !root.selected-deleted: Button { text: root.es ? "Mover a papelera" : "Move to trash"; clicked => { root.command("item-action", "trash"); } }
+                            if root.selected-deleted: Button { text: root.es ? "Restaurar" : "Restore"; clicked => { root.command("item-action", "restore"); } }
+                            if root.selected-deleted: Button { text: root.es ? "Eliminar definitivamente" : "Permanently delete"; clicked => { root.command("item-action", "purge"); } }
+                        }
+                    }
+                }
+                if root.panel == "settings": ScrollView {
+                    VerticalLayout { padding: 24px; spacing: 11px;
+                        Heading { text: root.es ? "Configuración" : "Settings"; }
+                        HorizontalLayout { Button { text: root.dark ? (root.es ? "Tema claro" : "Light theme") : (root.es ? "Tema oscuro" : "Dark theme"); clicked => { root.command("theme", ""); } } Button { text: root.es ? "English" : "Español"; clicked => { root.command("language", ""); } } }
+                        FieldLabel { text: root.es ? "Seguridad" : "Security"; }
+                        HorizontalLayout { FieldLabel { text: root.es ? "Bloqueo automático (segundos)" : "Auto-lock (seconds)"; } SpinBox { value <=> root.idle-seconds; minimum: 60; maximum: 3600; } }
+                        HorizontalLayout { FieldLabel { text: root.es ? "Borrar portapapeles (segundos)" : "Clear clipboard (seconds)"; } SpinBox { value <=> root.clipboard-seconds; minimum: 10; maximum: 120; } }
+                        CheckBox { text: root.es ? "Bloquear al perder el foco" : "Lock when window loses focus"; checked <=> root.lock-on-blur; }
+                        CheckBox { text: root.es ? "Cerrar a la bandeja del sistema" : "Close to system tray"; checked <=> root.close-to-tray; enabled: root.tray-available; }
+                        CheckBox { text: root.es ? "Copias automáticas cifradas" : "Automatic encrypted backups"; checked <=> root.auto-backup; }
+                        Button { text: root.es ? "Guardar configuración" : "Save settings"; clicked => { root.command("settings-save", ""); } }
+                        Muted { text: root.hotkey-available ? "Ctrl/⌘ + Alt + P · Quick search" : (root.es ? "El atajo global no está disponible en este escritorio." : "Global shortcut is unavailable on this desktop."); }
+                        FieldLabel { text: root.es ? "Cambiar contraseña maestra" : "Change master password"; }
+                        LineEdit { text <=> root.current-password; input-type: password; placeholder-text: root.es ? "Contraseña actual" : "Current password"; }
+                        LineEdit { text <=> root.next-password; input-type: password; placeholder-text: root.es ? "Nueva contraseña" : "New password"; }
+                        Button { text: root.es ? "Cambiar contraseña" : "Change password"; enabled: !root.current-password.is-empty && !root.next-password.is-empty; clicked => { root.command("change-password", ""); } }
+                        FieldLabel { text: root.es ? "PIN temporal" : "Temporary PIN"; }
+                        LineEdit { text <=> root.pin; input-type: password; placeholder-text: "PIN (4-12)"; }
+                        HorizontalLayout { Button { text: root.es ? "Activar PIN (usa contraseña actual)" : "Enable PIN (uses current password)"; clicked => { root.command("pin-enable", ""); } } Button { text: root.es ? "Desactivar PIN" : "Disable PIN"; clicked => { root.command("pin-disable", ""); } } }
+                        Muted { text: root.es ? "La autenticación biométrica aún no está disponible en Slint. La contraseña y el PIN siguen funcionando." : "Biometric authentication is not yet available in Slint. Password and PIN still work."; }
+                        FieldLabel { text: root.es ? "Importar y exportar" : "Import & export"; }
+                        HorizontalLayout { Button { text: root.es ? "Exportar cifrado" : "Export encrypted"; clicked => { root.command("export", ""); } } Button { text: "CSV"; clicked => { root.command("import", "csv"); } } Button { text: "JSON"; clicked => { root.command("import", "json"); } } }
+                        LineEdit { text <=> root.integration-password; input-type: password; placeholder-text: root.es ? "Contraseña de importación/sincronización" : "Import or sync password"; }
+                        HorizontalLayout { Button { text: "KeePass / KDBX"; clicked => { root.command("import", "kdbx"); } } Button { text: ".dadopass"; clicked => { root.command("import", "encrypted"); } } Button { text: root.es ? "Sincronizar carpeta" : "Sync folder"; clicked => { root.command("sync", ""); } } }
+                        FieldLabel { text: root.es ? "Copias de seguridad" : "Backups"; }
+                        for backup in root.backup-list: Muted { text: backup; }
+                        HorizontalLayout { Button { text: root.es ? "Actualizar lista" : "Refresh list"; clicked => { root.command("backups", ""); } } Button { text: root.es ? "Borrar copias" : "Delete backups"; clicked => { root.command("backups-clear", ""); } } }
+                        FieldLabel { text: root.es ? "Integración con Chrome" : "Chrome integration"; }
+                        Muted { text: root.es ? "Vinculación local, voluntaria, solo para orígenes HTTPS. Se desactiva al bloquear." : "Opt-in local pairing for HTTPS origins only. Disabled when locked."; }
+                        LineEdit { text <=> root.extension-id; placeholder-text: root.es ? "ID de extensión de Chrome" : "Chrome extension ID"; }
+                        HorizontalLayout { Button { text: root.browser-active ? (root.es ? "Vinculado" : "Paired") : (root.es ? "Vincular" : "Pair"); enabled: !root.browser-active; clicked => { root.command("browser-enable", ""); } } Button { text: root.es ? "Copiar vinculación" : "Copy pairing"; enabled: root.browser-active; clicked => { root.command("browser-copy", ""); } } Button { text: root.es ? "Desvincular" : "Unpair"; enabled: root.browser-active; clicked => { root.command("browser-disable", ""); } } }
+                    }
+                }
+                if root.panel == "audit": VerticalLayout { padding: 24px; spacing: 12px;
+                    Heading { text: root.es ? "Auditoría de seguridad" : "Security audit"; }
+                    Muted { text: root.audit-text; }
+                    Button { text: root.es ? "Actualizar" : "Refresh"; clicked => { root.command("audit", ""); } }
+                    ListView { for row in root.audit-rows: Button { text: row.title + " · " + row.subtitle; clicked => { root.command("audit-open", row.id); } } }
+                }
+                if root.panel == "about": ScrollView { VerticalLayout { padding: 24px; spacing: 14px;
+                    Image { source: @image-url("../../app-icon.svg"); height: 68px; width: 68px; }
+                    Heading { text: "DadoPass " + root.version; }
+                    Muted { text: root.es ? "Aplicación nativa · Rust + Slint · Sin navegador integrado" : "Native desktop app · Rust + Slint · No embedded browser"; }
+                    Muted { text: root.es ? "Tus datos permanecen cifrados en tu dispositivo." : "Your vault remains encrypted on your device."; }
+                    Button { text: root.es ? "Buscar actualizaciones" : "Check updates"; enabled: !root.busy; clicked => { root.command("updates", ""); } }
+                    Muted { text: root.update-text; }
+                    Button { text: root.es ? "Ver versiones en GitHub" : "View GitHub releases"; clicked => { root.command("releases", ""); } }
+                    Button { text: root.es ? "Errores, sugerencias y contacto" : "Bugs, suggestions & contact"; clicked => { root.command("panel", "feedback"); } }
+                    Button { text: "dadoestudio.com"; clicked => { root.command("website", ""); } }
+                    AboutSlint { height: 90px; }
+                } }
+                if root.panel == "feedback": ScrollView { VerticalLayout { padding: 24px; spacing: 12px;
+                    Heading { text: root.es ? "Soporte y contacto" : "Support & contact"; }
+                    HorizontalLayout { Button { text: "Bugs"; checked: root.feedback-kind == "bugs"; checkable: true; clicked => { root.feedback-kind = "bugs"; } } Button { text: root.es ? "Sugerencias" : "Suggestions"; checked: root.feedback-kind == "feature_requests"; checkable: true; clicked => { root.feedback-kind = "feature_requests"; } } Button { text: root.es ? "Contacto" : "Contact"; checked: root.feedback-kind == "contacts"; checkable: true; clicked => { root.feedback-kind = "contacts"; } } }
+                    FieldLabel { text: root.es ? "Correo" : "Email"; }
+                    LineEdit { text <=> root.feedback-email; enabled: !root.busy; }
+                    FieldLabel { text: root.es ? "Asunto" : "Subject"; }
+                    LineEdit { text <=> root.feedback-title; enabled: !root.busy; }
+                    FieldLabel { text: root.es ? "Mensaje" : "Message"; }
+                    TextEdit { text <=> root.feedback-message; preferred-height: 150px; enabled: !root.busy; }
+                    Muted { text: root.es ? "Solo se envían los datos de este formulario y metadatos de versión y plataforma." : "Only this form and app/platform metadata are sent."; }
+                    Button { text: root.es ? "Enviar" : "Send"; primary: true; enabled: !root.busy && !root.feedback-title.is-empty && !root.feedback-message.is-empty && (root.feedback-kind != "contacts" || !root.feedback-email.is-empty); clicked => { root.command("feedback-send", ""); } }
+                } }
+            }
+        }
+        if !root.status.is-empty || root.busy: Rectangle { height: 34px; background: root.dark ? #1b2c22 : #e4f2e8; Text { x: 14px; width: parent.width - 28px; text: root.busy ? (root.es ? "Procesando..." : "Working...") : root.status; color: Palette.foreground; vertical-alignment: center; overflow: elide; } }
+    }
+
+    if root.confirm-open: Rectangle {
+        background: #0008;
+        TouchArea {}
+        HorizontalLayout { alignment: center;
+            VerticalLayout { alignment: center;
+                Rectangle { width: 410px; background: root.dark ? #24362a : white; border-radius: 10px;
+                    VerticalLayout { padding: 18px; spacing: 14px;
+                        Heading { text: root.es ? "Confirmar" : "Confirm"; }
+                        Text { text: root.confirm-text; color: Palette.foreground; wrap: word-wrap; }
+                        HorizontalLayout {
+                            Button { text: root.es ? "Cancelar" : "Cancel"; clicked => { root.command("confirm-no", ""); } }
+                            Button { text: root.es ? "Continuar" : "Continue"; primary: true; clicked => { root.command("confirm-yes", ""); } }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

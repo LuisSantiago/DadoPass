@@ -6,7 +6,7 @@ fn app_id() -> u32 {
         .filter(|v| *v > 0).unwrap_or(DEFAULT_APP_ID)
 }
 
-#[tauri::command]
+#[cfg_attr(not(feature = "native"), tauri::command)]
 pub fn feedback_available() -> bool { true }
 
 fn payload(id: u32, kind: &str, title: &str, description: &str, email: &str, language: &str) -> Result<Value, String> {
@@ -35,7 +35,7 @@ fn payload(id: u32, kind: &str, title: &str, description: &str, email: &str, lan
     }
 }
 
-#[tauri::command]
+#[cfg_attr(not(feature = "native"), tauri::command)]
 pub async fn submit_feedback(kind: String, title: String, description: String, email: String, language: String) -> Result<(), String> {
     let data = payload(app_id(), &kind, &title, &description, &email, &language)?;
     let client = reqwest::Client::builder().timeout(std::time::Duration::from_secs(15))

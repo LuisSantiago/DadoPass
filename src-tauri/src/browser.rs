@@ -7,7 +7,14 @@ use rand::{rngs::OsRng,RngCore};
 use serde::{Deserialize,Serialize};
 use std::{sync::{Arc,Mutex,atomic::{AtomicBool,Ordering}},time::{Duration,Instant}};
 use subtle::ConstantTimeEq;
+#[cfg(not(feature = "native"))]
 use tauri::{AppHandle,Manager};
+#[cfg(feature = "native")]
+use crate::host::AppHandle;
+#[cfg(not(feature = "native"))]
+use tauri::async_runtime;
+#[cfg(feature = "native")]
+use crate::host::async_runtime;
 use zeroize::Zeroizing;
 
 const LIFETIME:Duration=Duration::from_secs(4*60*60);
@@ -144,7 +151,7 @@ async fn endpoint(State(p):State<Arc<Pair>>,headers:HeaderMap,Json(req):Json<Req
         Err(e)=>response(&p,if e=="locked"{StatusCode::LOCKED}else{StatusCode::BAD_REQUEST},serde_json::json!({"error":if e=="locked"{"locked"}else{"invalid_request"}}))
     }
 }
-#[tauri::command]
+#[cfg_attr(not(feature = "native"), tauri::command)]
 pub async fn enable_browser(app:AppHandle,extension_id:String)->R<BrowserPairing>{
     if !valid_id(&extension_id){return Err("invalid_extension_id".into());}
     let listener=tokio::net::TcpListener::bind(("127.0.0.1",0)).await.map_err(|_|"browser_unavailable")?;
@@ -155,7 +162,7 @@ pub async fn enable_browser(app:AppHandle,extension_id:String)->R<BrowserPairing
     // Serialize enabling against a profile switch or lock.
     app.state::<Store>().with(|_|app.state::<BrowserBridge>().replace(p.clone()))?;
     let router=Router::new().route("/v1/request",post(endpoint).options(preflight)).layer(DefaultBodyLimit::max(4096)).with_state(p.clone());
-    tauri::async_runtime::spawn(async move{
+    async_runtime::spawn(async move{
         let signal=p.clone();
         let _=axum::serve(listener,router).with_graceful_shutdown(async move{
             tokio::select!{_=signal.stop.notified()=>{},_=tokio::time::sleep(LIFETIME)=>{}}
@@ -165,7 +172,7 @@ pub async fn enable_browser(app:AppHandle,extension_id:String)->R<BrowserPairing
     });
     Ok(BrowserPairing{port})
 }
-#[tauri::command]
+#[cfg_attr(not(feature = "native"), tauri::command)]
 pub fn copy_browser_pairing(app:AppHandle)->R<()>{
     let store=app.state::<Store>();
     let generation=store.with(|_|{
@@ -176,9 +183,9 @@ pub fn copy_browser_pairing(app:AppHandle)->R<()>{
     })?;
     crate::schedule_clipboard_clear(app.clone(),generation,store.clip_seconds.load(Ordering::Relaxed));Ok(())
 }
-#[tauri::command]
+#[cfg_attr(not(feature = "native"), tauri::command)]
 pub fn disable_browser(app:AppHandle){app.state::<BrowserBridge>().disable();}
-#[tauri::command]
+#[cfg_attr(not(feature = "native"), tauri::command)]
 pub fn browser_status(app:AppHandle)->bool{app.state::<BrowserBridge>().active()}
 #[cfg(test)]
 mod tests{
