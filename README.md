@@ -7,7 +7,7 @@
 A local-first desktop password manager for Windows, macOS and Linux.</p>
 
 <p align="center">
-  <a href="https://github.com/LuisSantiago/DadoPass/releases/tag/v0.3.0-preview"><img alt="Published preview 0.3.0" src="https://img.shields.io/badge/Preview-v0.3.0-087D50?style=flat-square&logo=github&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/tag/v0.4.1-preview"><img alt="Published preview 0.4.1" src="https://img.shields.io/badge/Preview-v0.4.1-087D50?style=flat-square&logo=github&logoColor=white"></a>
   <a href="https://github.com/LuisSantiago/DadoPass/actions/workflows/build.yml"><img alt="Build status" src="https://github.com/LuisSantiago/DadoPass/actions/workflows/build.yml/badge.svg"></a>
 </p>
 
@@ -18,27 +18,28 @@ A local-first desktop password manager for Windows, macOS and Linux.</p>
 
 ## Download
 
-**Current published preview: v0.3.0.** Choose your platform to download the installer directly.
+**Current published preview: v0.4.1.** Choose your platform to download the installer directly.
 
 <p>
-  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.3.0-preview/DadoPass_0.3.0_x64_en-US.msi"><img alt="Download Windows x64 MSI" src="https://img.shields.io/badge/Windows-MSI%20x64-087D50?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xIDFoMTB2MTBIMXpNMTMgMWgxMHYxMEgxM3pNMSAxM2gxMHYxMEgxek0xMyAxM2gxMHYxMEgxM3oiLz48L3N2Zz4%3D&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.1-preview/DadoPass_0.4.1_x64_en-US.msi"><img alt="Download Windows x64 MSI" src="https://img.shields.io/badge/Windows-MSI%20x64-087D50?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xIDFoMTB2MTBIMXpNMTMgMWgxMHYxMEgxM3pNMSAxM2gxMHYxMEgxek0xMyAxM2gxMHYxMEgxM3oiLz48L3N2Zz4%3D&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.1-preview/DadoPass_0.4.1_x64_portable.zip"><img alt="Download Windows x64 portable ZIP" src="https://img.shields.io/badge/Windows-Portable%20ZIP-4E4E4D?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xIDFoMTB2MTBIMXpNMTMgMWgxMHYxMEgxM3pNMSAxM2gxMHYxMEgxek0xMyAxM2gxMHYxMEgxM3oiLz48L3N2Zz4%3D&logoColor=white"></a>
 </p>
 <p>
-  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.3.0-preview/DadoPass_0.3.0_aarch64.dmg"><img alt="Download macOS Apple Silicon DMG" src="https://img.shields.io/badge/macOS-Apple%20Silicon%20DMG-087D50?style=for-the-badge&logo=apple&logoColor=white"></a>
-  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.3.0-preview/DadoPass_0.3.0_x64.dmg"><img alt="Download macOS Intel DMG" src="https://img.shields.io/badge/macOS-Intel%20DMG-4E4E4D?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.1-preview/DadoPass_0.4.1_aarch64.dmg"><img alt="Download macOS Apple Silicon DMG" src="https://img.shields.io/badge/macOS-Apple%20Silicon%20DMG-087D50?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.1-preview/DadoPass_0.4.1_x64.dmg"><img alt="Download macOS Intel DMG" src="https://img.shields.io/badge/macOS-Intel%20DMG-4E4E4D?style=for-the-badge&logo=apple&logoColor=white"></a>
 </p>
 <p>
-  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.3.0-preview/DadoPass_0.3.0_amd64.AppImage"><img alt="Download Linux x64 AppImage" src="https://img.shields.io/badge/Linux-AppImage%20x64-087D50?style=for-the-badge&logo=linux&logoColor=white"></a>
-  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.3.0-preview/DadoPass_0.3.0_amd64.deb"><img alt="Download Linux x64 DEB" src="https://img.shields.io/badge/Linux-DEB%20x64-4E4E4D?style=for-the-badge&logo=linux&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.1-preview/DadoPass_0.4.1_amd64.AppImage"><img alt="Download Linux x64 AppImage" src="https://img.shields.io/badge/Linux-AppImage%20x64-087D50?style=for-the-badge&logo=linux&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.1-preview/DadoPass_0.4.1_amd64.deb"><img alt="Download Linux x64 DEB" src="https://img.shields.io/badge/Linux-DEB%20x64-4E4E4D?style=for-the-badge&logo=linux&logoColor=white"></a>
 </p>
 
-[Verify SHA-256 checksums](https://github.com/LuisSantiago/DadoPass/releases/download/v0.3.0-preview/SHA256SUMS.txt) · [Other versions and release notes](https://github.com/LuisSantiago/DadoPass/releases)
+[Download the Chromium companion ZIP](https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.1-preview/DadoPass_0.4.1_Chromium.zip) · [Verify SHA-256 checksums](https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.1-preview/SHA256SUMS.txt) · [Other versions and release notes](https://github.com/LuisSantiago/DadoPass/releases)
 
 **Unsigned development preview.** DadoPass has not been independently audited. Test only with fictitious credentials, including imports and backup restores. Keep OS protections enabled.
 
 ## A local vault for passwords and more
 
-Keep logins, secure notes, cards, identities and API keys in separate folders or vaults. DadoPass does not require a cloud account. The 0.4.0 source introduces an optional local Chromium companion; the published 0.3.0 installers do not include this integration.
+Keep logins, secure notes, cards, identities and API keys in separate folders or vaults. DadoPass does not require a cloud account. The published 0.4.1 preview includes an optional local Chromium companion.
 
 ## Features
 
@@ -59,39 +60,11 @@ Keep logins, secure notes, cards, identities and API keys in separate folders or
 
 ## Local browser and suite integration
 
-The 0.4.0 source adds an opt-in [Chromium companion](browser-extension/README.md). Install the unpacked extension, pair it in desktop Settings, visit a matching HTTPS login page, and select the entry to fill. The bridge listens on a random loopback port, requires an ephemeral pairing secret tied to the extension ID, and is revoked when the vault locks. No vault upload, browser-wide content scripts, or automatic form submission.
+The 0.4.1 preview supports an opt-in [Chromium companion](browser-extension/README.md). Install the unpacked extension, pair it in desktop Settings, visit a matching HTTPS login page, and select the entry to fill. The bridge listens on a random loopback port, requires an ephemeral pairing secret tied to the extension ID, and is revoked when the vault locks. No vault upload, browser-wide content scripts, or automatic form submission.
 
 For **DadoDatabase**, create a Database entry with a compatible SQL connection URL (or Engine, Host, Port and Database fields), username and password. Click **Copy for DadoDatabase** and paste the URL into that application's existing Import connection URL field. This copies a credential-bearing URL to the expiring clipboard; it does not transmit credentials in URLs or command-line arguments between processes.
 
 **Encrypted folder exchange:** choose a dedicated local or LAN-shared folder for a single vault, authenticate with its current master password, and synchronise explicitly. Use the same master password on both devices. The shared file is encrypted; divergent versions are retained as separate entries, and permanent deletions are not automatically propagated. It is not a continuous background sync or remote service. Keep independent encrypted backups.
-
-## Changelog
-
-### 0.4.1 — Source preview; installers pending verification
-
-- Optional session-only Windows Hello / macOS Touch ID unlock, enrolled using the current vault master password and a native OS verification prompt. No biometric data, master password or key is written to disk by this feature. The app deliberately keeps the vault key in zeroizing process memory while enabled, even when locked, for up to eight hours. It is cleared on exit, disable, profile/password change or detected suspension. Restarting still requires the master password. Linux does not offer OS unlock. Windows Hello may use the OS PIN. Actual hardware verification requires desktop testing.
-- Additional native tests for synthetic QR decoding and biometric lease validity.
-
-### 0.4.0 — Local browser companion and folder exchange
-
-- Local Chromium companion with site-specific, user-initiated password filling and temporary pairing.
-- Offline import of TOTP secrets from PNG/JPEG QR images (one supported 6-digit, 30-second SHA-1 TOTP URI per image).
-- Encrypted manual folder exchange with conflict preservation, and an expiring SQL connection URL for DadoDatabase.
-- Lock when a substantial scheduler/clock gap suggests suspend or hibernation; the regular inactivity lock remains enabled.
-- Passkey reference records (provider/account/credential ID only, not a WebAuthn authenticator).
-- Windows no-install ZIP and Chromium ZIP are intended release artifacts when CI succeeds.
-
-
-### 0.3.0 — Multiple vaults and local recovery
-
-- Shared localized Dado Suite welcome and update check, optional startup display, version status, and explicit download or skip.
-- Multiple independent local vaults, each with its own master password. Vault names are non-secret local preferences; the existing vault remains the default.
-- Daily rotating encrypted snapshots (up to seven per vault), configurable in Settings. Snapshots can preserve old passwords and deleted entries; a snapshot made before a master-password change requires the old password.
-- Local encrypted attachments (5 MiB each, 20 per entry within the existing overall vault size limit); export only to an explicitly chosen file, which is plaintext.
-- Exact duplicate detection and reversible cleanup via Trash, missing-TOTP and insecure-URL audit indicators, expiration dates, password history restore, nested folder paths, additional credential templates and configurable locking on focus loss.
-- Quick local search from the global Ctrl/Command+Alt+P shortcut where supported by the desktop environment.
-- Random 6–12-word passphrases using the [EFF large wordlist](https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt) (Electronic Frontier Foundation, 2016).
-- Password-protected KeePass KDBX import using the Rust keepass library, including standard entries, groups, custom fields and tags. KeePass keyfiles, attachments and prior revisions are not migrated. Browser and 1Password CSV imports accept recognized login columns; 1PUX is not supported. Always keep original exports until migration is verified.
 
 Actual WebAuthn website passkey creation/signing is not implemented. Passkey references are only an inventory. Optional process-session OS verification does not make DadoPass a website passkey provider. No biometric data is collected.
 
@@ -125,3 +98,6 @@ Non-profit, local-first software developed by [Dado Estudio](https://www.dadoest
 
 Do not include real credentials, vault files, backup files or unredacted imports in a report.
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for the version-by-version history.

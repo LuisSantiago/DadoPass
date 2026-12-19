@@ -28,4 +28,5 @@ export function writePreloadPreference(storage:Pick<Storage,'setItem'>,show:bool
  try{storage.setItem(PRELOAD_KEY,String(show))}catch{/* The session preference still works. */}
 }
 export const MIN_PRELOAD_MS=1500;
+export const STARTUP_TIMEOUT_MS=2000;
 export const UPDATE_TIMEOUT_MS=6500;
