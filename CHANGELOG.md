@@ -7,6 +7,7 @@ User-facing changes are grouped by version, newest first. Downloadable builds ar
 - Match the Dado Suite welcome panel while retaining DadoPass's green accent. Startup update checks are bounded to two seconds while the panel is visible; manual checks retain a longer deadline.
 - Dismissing the startup panel during a check no longer opens a second dialog when an update result arrives.
 - Improve vault selection and prevent stale entry reloads from repopulating a locked vault.
+- The Chromium companion can save a login with explicit confirmation into the active local vault without overwriting existing entries. Filling and saving check the exact HTTPS origin and document; neither submits a form or captures credentials in the background. Saving requires extension 0.2.0 and desktop 0.4.2.
 
 ## 0.4.1 — Optional session-only platform unlock
 

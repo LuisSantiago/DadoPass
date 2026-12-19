@@ -60,7 +60,7 @@ Keep logins, secure notes, cards, identities and API keys in separate folders or
 
 ## Local browser and suite integration
 
-The 0.4.1 preview supports an opt-in [Chromium companion](browser-extension/README.md). Install the unpacked extension, pair it in desktop Settings, visit a matching HTTPS login page, and select the entry to fill. The bridge listens on a random loopback port, requires an ephemeral pairing secret tied to the extension ID, and is revoked when the vault locks. No vault upload, browser-wide content scripts, or automatic form submission.
+The 0.4.1 preview supports an opt-in [Chromium companion](browser-extension/README.md). Install the unpacked extension, pair it in desktop Settings, visit a matching HTTPS login page, and select the entry to fill. The bridge listens on a random loopback port, requires an ephemeral pairing secret tied to the extension ID, and is revoked when the vault locks. No vault upload, browser-wide content scripts, or automatic form submission. The 0.4.2 desktop build adds a two-step **Save from this form** flow in version 0.2.0 of the companion: review the page and username, then confirm **Save to DadoPass**. The app creates an entry in the local vault without overwriting existing credentials. Saving requires both updated versions; the published 0.4.1 companion is fill-only.
 
 For **DadoDatabase**, create a Database entry with a compatible SQL connection URL (or Engine, Host, Port and Database fields), username and password. Click **Copy for DadoDatabase** and paste the URL into that application's existing Import connection URL field. This copies a credential-bearing URL to the expiring clipboard; it does not transmit credentials in URLs or command-line arguments between processes.
 
