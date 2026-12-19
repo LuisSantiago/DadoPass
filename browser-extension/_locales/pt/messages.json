@@ -3,7 +3,7 @@
     "message": "DadoPass Companion"
   },
   "description": {
-    "message": "Preenchimento local iniciado pelo utilizador"
+    "message": "Guardar e preencher palavras-passe localmente a pedido"
   },
   "pairTitle": {
     "message": "Vincular ao DadoPass"
@@ -73,5 +73,44 @@
   },
   "password_only": {
     "message": "Senha preenchida; introduza o utilizador manualmente."
+  },
+  "capture": {
+    "message": "Rever o início de sessão nesta página"
+  },
+  "review_title": {
+    "message": "Guardar um novo acesso no DadoPass?"
+  },
+  "review_username": {
+    "message": "Nome de utilizador:"
+  },
+  "review_password": {
+    "message": "Palavra-passe: oculta. Só é guardada após confirmação."
+  },
+  "save_login": {
+    "message": "Guardar no DadoPass"
+  },
+  "cancel_save": {
+    "message": "Cancelar"
+  },
+  "no_username": {
+    "message": "Nome de utilizador não detetado"
+  },
+  "empty_password": {
+    "message": "Primeiro, introduza uma palavra-passe na página."
+  },
+  "invalid_login": {
+    "message": "A extensão não consegue guardar este acesso. Adicione-o no DadoPass."
+  },
+  "login_exists": {
+    "message": "Já existe um acesso para este site e utilizador. Edite-o no DadoPass."
+  },
+  "save_failed": {
+    "message": "O DadoPass não conseguiu guardar o acesso."
+  },
+  "form_changed": {
+    "message": "O formulário mudou ou a revisão expirou. Reveja-o novamente."
+  },
+  "login_saved": {
+    "message": "Novo acesso guardado no cofre DadoPass desbloqueado."
   }
 }

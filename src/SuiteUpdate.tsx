@@ -4,7 +4,7 @@ import {invoke} from '@tauri-apps/api/core';
 import {openUrl} from '@tauri-apps/plugin-opener';
 import {Coffee,Info,RefreshCw,X,Download,CheckCircle2,ShieldCheck,Lightbulb,AlertCircle} from 'lucide-react';
 import {evaluateCatalogue,type BuildInfo,type Release} from './release';
-import {preloadCopy,MIN_PRELOAD_MS,UPDATE_TIMEOUT_MS} from './preloadContent';
+import {preloadCopy,MIN_PRELOAD_MS,STARTUP_TIMEOUT_MS,UPDATE_TIMEOUT_MS} from './preloadContent';
 import dadoLogo from './assets/dadoestudio-logo.png';
 const developer='https://www.dadoestudio.com/';
 const sponsor='https://github.com/sponsors/LuisSantiago';
@@ -66,7 +66,7 @@ export const SuiteUpdate=forwardRef<SuiteUpdateHandle,Props>(function SuiteUpdat
  const [build,setBuild]=useState<BuildInfo>(),[pending,setPending]=useState<Release|null>(null);
  const [mode,setMode]=useState<Mode|null>(null),[status,setStatus]=useState<Status>('idle'),[downloadError,setDownloadError]=useState(false);
  const [tipIndex]=useState(()=>Math.floor(Math.random()*3));
- const modeRef=useRef<Mode|null>(null),checked=useRef(false),checking=useRef(false),dialogRef=useRef<HTMLDialogElement>(null);
+ const modeRef=useRef<Mode|null>(null),checked=useRef(false),checking=useRef(false),dismissedCheck=useRef(false),dialogRef=useRef<HTMLDialogElement>(null);
  function show(next:Mode|null){modeRef.current=next;setMode(next);onDialogOpen?.(next!==null)}
  useEffect(()=>{
   const dialog=dialogRef.current;
@@ -74,21 +74,22 @@ export const SuiteUpdate=forwardRef<SuiteUpdateHandle,Props>(function SuiteUpdat
  },[mode]);
  useEffect(()=>{if(ready)void invoke<BuildInfo>('suite_build_info').then(setBuild).catch(()=>{})},[ready]);
 
- async function check(manual=false,minDuration=0){
+ async function check(manual=false,minDuration=0,timeout=UPDATE_TIMEOUT_MS,mayOpenUpdate=false){
   if(manual&&modeRef.current!=='preload')show('manual');
   if(checking.current)return;
   if(!ready){setStatus('error');return}
   checking.current=true;
+  dismissedCheck.current=false;
   const start=Date.now();
   setStatus('checking');setPending(null);setDownloadError(false);
   let result:Status='error',release:Release|null=null;
   try{
    const {info,records}=await deadline((async()=>{
     const info=build??await invoke<BuildInfo>('suite_build_info');
-    setBuild(info);
     const records=await invoke<unknown>('suite_releases');
     return {info,records};
-   })(),UPDATE_TIMEOUT_MS);
+   })(),timeout);
+   setBuild(info);
    const answer=evaluateCatalogue(records,app,info);
    result=answer.status;
    if(answer.status==='available'){
@@ -101,18 +102,18 @@ export const SuiteUpdate=forwardRef<SuiteUpdateHandle,Props>(function SuiteUpdat
   setPending(release);setStatus(result);
   // A dismissed welcome screen never reappears. A genuinely new update can
   // still be offered in the separate update dialog if background checks are enabled.
-  if(!manual&&result==='available'&&!modeRef.current)show('update');
+  if(mayOpenUpdate&&!dismissedCheck.current&&result==='available'&&!modeRef.current)show('update');
  }
  useImperativeHandle(ref,()=>({openUpdates:()=>void check(true)}));
  useEffect(()=>{
   if(!ready||checked.current)return;
   checked.current=true;
   if(showAtStartup)show('preload');
-  if(auto)void check(false,showAtStartup?MIN_PRELOAD_MS:0);
+  if(auto)void check(false,showAtStartup?MIN_PRELOAD_MS:0,showAtStartup?STARTUP_TIMEOUT_MS:UPDATE_TIMEOUT_MS,!showAtStartup);
   else if(showAtStartup)setStatus('disabled');
  },[ready,auto,showAtStartup]);
 
- function dismiss(){show(null);if(dialogRef.current?.open)dialogRef.current.close()}
+ function dismiss(){if(checking.current)dismissedCheck.current=true;show(null);if(dialogRef.current?.open)dialogRef.current.close()}
  function skip(){
   if(pending){try{localStorage.setItem('dado.skip.'+app,pending.version)}catch{}}
   setStatus('skipped');dismiss();

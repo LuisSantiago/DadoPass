@@ -3,7 +3,7 @@
     "message": "DadoPass Companion"
   },
   "description": {
-    "message": "Local, user-initiated password autofill"
+    "message": "Local, user-initiated password saving and autofill"
   },
   "pairTitle": {
     "message": "Pair with DadoPass"
@@ -66,12 +66,51 @@
     "message": "No single visible sign-in password field."
   },
   "unsafe_form": {
-    "message": "Unsafe or ambiguous form. No password filled."
+    "message": "The form is ambiguous or has an unsafe destination. No action was taken on the password."
   },
   "filled": {
     "message": "Credentials filled. Review before submitting."
   },
   "password_only": {
     "message": "Password filled; enter your username manually."
+  },
+  "capture": {
+    "message": "Review login on this page"
+  },
+  "review_title": {
+    "message": "Save a new login to DadoPass?"
+  },
+  "review_username": {
+    "message": "Username:"
+  },
+  "review_password": {
+    "message": "Password: hidden. Only saved after you confirm."
+  },
+  "save_login": {
+    "message": "Save to DadoPass"
+  },
+  "cancel_save": {
+    "message": "Cancel"
+  },
+  "no_username": {
+    "message": "No username detected"
+  },
+  "empty_password": {
+    "message": "Enter a password in the page first."
+  },
+  "invalid_login": {
+    "message": "This login cannot be saved from the extension. Add it in DadoPass."
+  },
+  "login_exists": {
+    "message": "This site and username already exist. Edit the existing login in DadoPass."
+  },
+  "save_failed": {
+    "message": "DadoPass could not save the login."
+  },
+  "form_changed": {
+    "message": "The form changed or the review expired. Review it again."
+  },
+  "login_saved": {
+    "message": "New login saved to your unlocked DadoPass vault."
   }
 }

@@ -27,7 +27,7 @@
 
 /* Shared Suite startup panel */
 .dado-preload{
- --fg:#20242a;--muted:#606773;--line:#e4e6eb;--accent:#e84823;
+ --fg:#20242a;--muted:#606773;--line:#e4e6eb;--preload-accent:#087d50;--preload-accent-hover:#066342;--accent:var(--preload-accent);
  color-scheme:light;background:#fff;color:var(--fg);border:1px solid #e8e9ed;
  width:min(492px,calc(100vw - 32px));max-height:calc(100vh - 32px);
  padding:25px;border-radius:17px;box-shadow:0 24px 80px #151b2440;
@@ -43,19 +43,19 @@
 .suite-principles li{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:550;line-height:1.4}
 .suite-principles svg{color:#23864c;flex-shrink:0}
 .preload-tip{display:flex;gap:10px;align-items:flex-start;border-radius:10px;background:#f6f7f9;padding:12px 13px;color:#414954;margin:17px 0}
-.preload-tip svg{color:#d15331;flex-shrink:0;margin-top:1px}.preload-tip strong{font-size:12px}.dado-preload .preload-tip p{font-size:12px;line-height:1.45;margin:4px 0 0}
+.preload-tip svg{color:var(--preload-accent,#087d50);flex-shrink:0;margin-top:1px}.preload-tip strong{font-size:12px}.dado-preload .preload-tip p{font-size:12px;line-height:1.45;margin:4px 0 0}
 .preload-update{border:1px solid var(--line,#e3e5e9);padding:12px 13px;border-radius:10px;margin:14px 0;display:grid;gap:9px;min-height:44px}
 .preload-status-line{display:flex;gap:9px;align-items:center;font-size:13px;font-weight:600;line-height:1.4}
-.preload-status-line svg{flex-shrink:0}.preload-update.current .preload-status-line{color:#23864c}.preload-update.available .preload-status-line{color:var(--accent,#e84823)}.preload-update.error .preload-status-line,.preload-update.unavailable .preload-status-line{color:#b66b1b}
+.preload-status-line svg{flex-shrink:0}.preload-update.current .preload-status-line{color:#23864c}.preload-update.available .preload-status-line{color:var(--accent,var(--preload-accent,#087d50))}.preload-update.error .preload-status-line,.preload-update.unavailable .preload-status-line{color:#b66b1b}
 .preload-update .spinning{animation:suite-spin 1s linear infinite}.preload-update .suite-progress{height:4px}
 .preload-version{display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:12px;margin-inline-start:27px;font-variant-numeric:tabular-nums}.preload-version span{color:var(--muted)}
 .preload-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:17px}
 .preload-check{display:flex!important;flex-direction:row!important;align-items:center;gap:7px;line-height:1.4;font-size:12px;cursor:pointer;margin:8px 0}
-.preload-check input{width:15px!important;height:15px!important;flex:0 0 15px;accent-color:#e84823;margin:0;padding:0}
+.preload-check input{width:15px!important;height:15px!important;flex:0 0 15px;accent-color:var(--preload-accent,#087d50);margin:0;padding:0}
 .preload-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;margin-inline-start:auto}
 .dado-preload button{font-size:12px;min-height:35px;padding:8px 13px;border:1px solid #e2e4e8;border-radius:7px;background:white;color:#30353d;text-align:center}
-.dado-preload button:hover{background:#f2f3f5}.dado-preload button.primary{background:#e84823;border-color:#e84823;color:#fff}.dado-preload button.primary:hover{background:#ce3d1c}
-.dado-preload button:focus-visible,.dado-preload input:focus-visible{outline:2px solid #e84823;outline-offset:3px}
+.dado-preload button:hover{background:#f2f3f5}.dado-preload button.primary{background:var(--preload-accent,#087d50);border-color:var(--preload-accent,#087d50);color:#fff}.dado-preload button.primary:hover{background:var(--preload-accent-hover,#066342)}
+.dado-preload button:focus-visible,.dado-preload input:focus-visible{outline:2px solid var(--preload-accent,#087d50);outline-offset:3px}
 .preload-error{color:#b42318;font-size:12px}.help-update-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}
 @media(prefers-reduced-motion:reduce){.dado-preload,.preload-update .spinning{animation:none}.dado-preload::backdrop{backdrop-filter:none}}
 @media(max-width:500px){.dado-preload{padding:18px}.preload-heading{gap:7px}.preload-logo{width:74px}.preload-footer{align-items:flex-start;flex-direction:column}.preload-actions{width:100%}}

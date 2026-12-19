@@ -1,6 +1,6 @@
 //! Opt-in loopback bridge; the browser never receives an entire vault.
-//! A paired extension can request matching HTTPS logins only. It cannot unlock,
-//! edit, enumerate unrelated origins, or request notes, TOTP seeds or attachments.
+//! A paired extension can request matching HTTPS logins only. It may create a login after popup confirmation, but cannot unlock,
+//! overwrite credentials, enumerate unrelated origins, or request notes, TOTP seeds or attachments.
 use crate::{vault::{Entry,R},Store};
 use axum::{extract::{DefaultBodyLimit,State},http::{header,HeaderMap,HeaderValue,StatusCode},response::{IntoResponse,Response},routing::post,Json,Router};
 use rand::{rngs::OsRng,RngCore};
@@ -75,16 +75,57 @@ async fn preflight(State(p):State<Arc<Pair>>,headers:HeaderMap)->Response{
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Request{action:String,origin:String,id:Option<String>}
+struct Request{action:String,origin:String,id:Option<String>,username:Option<String>,password:Option<String>}
+fn new_browser_login(existing:&[Entry],origin:&str,username:&str,password:&str)->R<Entry>{
+    if https_origin(origin).as_deref()!=Some(origin)||origin.len()>512||username.len()>1024||username.chars().any(char::is_control)||password.is_empty()||password.len()>2048{return Err("invalid_login".into());}
+    if existing.iter().any(|e|!e.deleted&&e.kind=="login"&&e.username==username&&https_origin(&e.url).as_deref()==Some(origin)){return Err("login_exists".into());}
+    let now=crate::vault::now();
+    let mut entry=Entry::default();
+    entry.id=crate::vault::id();
+    entry.title=origin.to_owned();
+    entry.kind="login".into();
+    entry.username=username.to_owned();
+    entry.password=password.to_owned();
+    entry.url=origin.to_owned();
+    entry.created=now;
+    entry.updated=now;
+    Ok(entry)
+}
 async fn endpoint(State(p):State<Arc<Pair>>,headers:HeaderMap,Json(req):Json<Request>)->Response{
+    let password=req.password.map(Zeroizing::new);
     if !authorized(&p,&headers){return StatusCode::FORBIDDEN.into_response();}
     if req.action=="disconnect"{p.stop();return response(&p,StatusCode::OK,serde_json::json!({"paired":false}));}
     if req.action=="status"{
         let ready=p.app.state::<Store>().peek(|_|Ok(())).is_ok();
-        return response(&p,if ready{StatusCode::OK}else{StatusCode::LOCKED},serde_json::json!({"paired":ready}));
+        return response(&p,if ready{StatusCode::OK}else{StatusCode::LOCKED},serde_json::json!({"paired":ready,"save_login":ready}));
     }
     let Some(origin)=https_origin(&req.origin).filter(|o|o==&req.origin) else{return response(&p,StatusCode::BAD_REQUEST,serde_json::json!({"error":"https_only"}));};
     let store=p.app.state::<Store>();
+    if req.action=="save"{
+        let (Some(username),Some(password))=(req.username.as_deref(),password.as_deref()) else {
+            return response(&p,StatusCode::BAD_REQUEST,serde_json::json!({"error":"invalid_login"}));
+        };
+        let saved=store.with(|s|{
+            if !p.enabled(){return Err("locked".into());}
+            let entry=new_browser_login(&s.vault.entries,&origin,username,password)?;
+            let mut next=s.vault.clone();
+            next.entries.push(entry);
+            store.save(s,next)
+        });
+        let (status,result)=match saved{
+            Ok(())=>(StatusCode::CREATED,serde_json::json!({"saved":true})),
+            Err(e)=>{
+                let (status,error)=match e.as_str(){
+                    "locked"=>(StatusCode::LOCKED,"locked"),
+                    "login_exists"=>(StatusCode::CONFLICT,"login_exists"),
+                    "invalid_login"=>(StatusCode::BAD_REQUEST,"invalid_login"),
+                    _=>(StatusCode::INTERNAL_SERVER_ERROR,"save_failed"),
+                };
+                (status,serde_json::json!({"error":error}))
+            }
+        };
+        return response(&p,status,result);
+    }
     let result=match req.action.as_str(){
         "list"=>store.peek(|s|{
             let rows=s.vault.entries.iter().filter(|e|matches(e,&origin)).take(100).map(|e|serde_json::json!({"id":e.id,"title":e.title,"username":e.username})).collect::<Vec<_>>();
@@ -158,6 +199,19 @@ mod tests{
         h.insert("origin",HeaderValue::from_static("https://example.test"));assert!(!credentials_match("127.0.0.1:12345",&origin,id,token,&h));
         h.remove("origin");assert!(credentials_match("127.0.0.1:12345",&origin,id,token,&h));
         h.append("authorization",HeaderValue::from_static("Bearer other"));assert!(!credentials_match("127.0.0.1:12345",&origin,id,token,&h));
+    }
+    #[test]fn browser_save_is_create_only_and_origin_bound(){
+        let origin="https://example.test";
+        let old=new_browser_login(&[],origin,"alice","synthetic").unwrap();
+        assert_eq!(old.url,origin);
+        assert!(matches(&old,origin));
+        assert_eq!(new_browser_login(std::slice::from_ref(&old),origin,"alice","other").err().as_deref(),Some("login_exists"));
+        assert!(new_browser_login(std::slice::from_ref(&old),origin,"bob","other").is_ok());
+        assert!(new_browser_login(std::slice::from_ref(&old),"https://example.test:8443","alice","other").is_ok());
+        assert!(new_browser_login(&[],"http://example.test","alice","other").is_err());
+        assert!(new_browser_login(&[],"https://example.test/login","alice","other").is_err());
+        assert!(new_browser_login(&[],origin,"alice","").is_err());
+        assert!(new_browser_login(&[],origin,"a\nb","other").is_err());
     }
     #[test]fn extension_ids_are_strict(){assert!(valid_id("abcdefghijklmnopabcdefghijklmnop"));assert!(!valid_id("ABCDEFGHIJKLMNOPABCDEFGHIJKLMNOP"));assert!(!valid_id("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaz"));}
 }
