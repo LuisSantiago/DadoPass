@@ -3,7 +3,7 @@
     "message": "DadoPass Companion"
   },
   "description": {
-    "message": "Autocompletado local iniciado por el usuario"
+    "message": "Guardado y autocompletado locales iniciados por el usuario"
   },
   "pairTitle": {
     "message": "Vincular con DadoPass"
@@ -66,12 +66,51 @@
     "message": "No hay un único campo de contraseña visible."
   },
   "unsafe_form": {
-    "message": "Formulario inseguro o ambiguo. No se ha rellenado la contraseña."
+    "message": "El formulario es ambiguo o el destino no es seguro. No se ha usado la contraseña."
   },
   "filled": {
     "message": "Credenciales rellenadas. Revisa antes de enviar."
   },
   "password_only": {
     "message": "Contraseña rellenada; introduce el usuario manualmente."
+  },
+  "capture": {
+    "message": "Revisar el acceso de esta página"
+  },
+  "review_title": {
+    "message": "¿Guardar un nuevo acceso en DadoPass?"
+  },
+  "review_username": {
+    "message": "Usuario:"
+  },
+  "review_password": {
+    "message": "Contraseña: oculta. Solo se guarda si confirmas."
+  },
+  "save_login": {
+    "message": "Guardar en DadoPass"
+  },
+  "cancel_save": {
+    "message": "Cancelar"
+  },
+  "no_username": {
+    "message": "No se detectó usuario"
+  },
+  "empty_password": {
+    "message": "Escribe primero la contraseña en la página."
+  },
+  "invalid_login": {
+    "message": "Este acceso no se puede guardar desde la extensión. Añádelo en DadoPass."
+  },
+  "login_exists": {
+    "message": "Ya existe un acceso para este sitio y usuario. Edítalo en DadoPass."
+  },
+  "save_failed": {
+    "message": "DadoPass no pudo guardar el acceso."
+  },
+  "form_changed": {
+    "message": "El formulario cambió o caducó la revisión. Revísalo de nuevo."
+  },
+  "login_saved": {
+    "message": "Nuevo acceso guardado en tu bóveda de DadoPass."
   }
 }

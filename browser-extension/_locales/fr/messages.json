@@ -3,7 +3,7 @@
     "message": "DadoPass Companion"
   },
   "description": {
-    "message": "Remplissage local à la demande"
+    "message": "Enregistrement et remplissage locaux à votre demande"
   },
   "pairTitle": {
     "message": "Associer à DadoPass"
@@ -73,5 +73,44 @@
   },
   "password_only": {
     "message": "Mot de passe rempli ; saisissez votre identifiant."
+  },
+  "capture": {
+    "message": "Vérifier la connexion sur cette page"
+  },
+  "review_title": {
+    "message": "Enregistrer un nouvel identifiant dans DadoPass ?"
+  },
+  "review_username": {
+    "message": "Nom d’utilisateur :"
+  },
+  "review_password": {
+    "message": "Mot de passe : masqué. Enregistré uniquement après confirmation."
+  },
+  "save_login": {
+    "message": "Enregistrer dans DadoPass"
+  },
+  "cancel_save": {
+    "message": "Annuler"
+  },
+  "no_username": {
+    "message": "Aucun nom d’utilisateur détecté"
+  },
+  "empty_password": {
+    "message": "Saisissez d’abord un mot de passe sur la page."
+  },
+  "invalid_login": {
+    "message": "L’extension ne peut pas enregistrer cet identifiant. Ajoutez-le dans DadoPass."
+  },
+  "login_exists": {
+    "message": "Ce site et ce nom d’utilisateur existent déjà. Modifiez l’identifiant dans DadoPass."
+  },
+  "save_failed": {
+    "message": "DadoPass n’a pas pu enregistrer l’identifiant."
+  },
+  "form_changed": {
+    "message": "Le formulaire a changé ou la vérification a expiré. Vérifiez-le à nouveau."
+  },
+  "login_saved": {
+    "message": "Nouvel identifiant enregistré dans votre coffre DadoPass déverrouillé."
   }
 }

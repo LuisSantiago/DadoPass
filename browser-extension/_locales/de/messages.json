@@ -3,7 +3,7 @@
     "message": "DadoPass Companion"
   },
   "description": {
-    "message": "Lokales Ausfüllen auf Anfrage"
+    "message": "Lokales Speichern und Ausfüllen von Passwörtern auf Wunsch"
   },
   "pairTitle": {
     "message": "Mit DadoPass koppeln"
@@ -73,5 +73,44 @@
   },
   "password_only": {
     "message": "Passwort ausgefüllt; Benutzername manuell eingeben."
+  },
+  "capture": {
+    "message": "Anmeldung auf dieser Seite prüfen"
+  },
+  "review_title": {
+    "message": "Neue Anmeldung in DadoPass speichern?"
+  },
+  "review_username": {
+    "message": "Benutzername:"
+  },
+  "review_password": {
+    "message": "Passwort: verborgen. Es wird erst nach Bestätigung gespeichert."
+  },
+  "save_login": {
+    "message": "In DadoPass speichern"
+  },
+  "cancel_save": {
+    "message": "Abbrechen"
+  },
+  "no_username": {
+    "message": "Kein Benutzername erkannt"
+  },
+  "empty_password": {
+    "message": "Gib zuerst ein Passwort auf der Seite ein."
+  },
+  "invalid_login": {
+    "message": "Diese Anmeldung kann die Erweiterung nicht speichern. Füge sie in DadoPass hinzu."
+  },
+  "login_exists": {
+    "message": "Für diese Website und diesen Benutzernamen gibt es bereits eine Anmeldung. Bearbeite sie in DadoPass."
+  },
+  "save_failed": {
+    "message": "DadoPass konnte die Anmeldung nicht speichern."
+  },
+  "form_changed": {
+    "message": "Das Formular wurde geändert oder die Prüfung ist abgelaufen. Prüfe es erneut."
+  },
+  "login_saved": {
+    "message": "Neue Anmeldung im entsperrten DadoPass-Tresor gespeichert."
   }
 }

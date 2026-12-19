@@ -3,7 +3,7 @@
     "message": "DadoPass Companion"
   },
   "description": {
-    "message": "Compilazione locale avviata dall’utente"
+    "message": "Salvataggio e compilazione locali su richiesta"
   },
   "pairTitle": {
     "message": "Associa DadoPass"
@@ -73,5 +73,44 @@
   },
   "password_only": {
     "message": "Password compilata; inserisci manualmente il nome utente."
+  },
+  "capture": {
+    "message": "Verifica l’accesso su questa pagina"
+  },
+  "review_title": {
+    "message": "Salvare un nuovo accesso in DadoPass?"
+  },
+  "review_username": {
+    "message": "Nome utente:"
+  },
+  "review_password": {
+    "message": "Password: nascosta. Viene salvata solo dopo la conferma."
+  },
+  "save_login": {
+    "message": "Salva in DadoPass"
+  },
+  "cancel_save": {
+    "message": "Annulla"
+  },
+  "no_username": {
+    "message": "Nessun nome utente rilevato"
+  },
+  "empty_password": {
+    "message": "Inserisci prima una password nella pagina."
+  },
+  "invalid_login": {
+    "message": "L’estensione non può salvare questo accesso. Aggiungilo in DadoPass."
+  },
+  "login_exists": {
+    "message": "Esiste già un accesso per questo sito e nome utente. Modificalo in DadoPass."
+  },
+  "save_failed": {
+    "message": "DadoPass non ha potuto salvare l’accesso."
+  },
+  "form_changed": {
+    "message": "Il modulo è cambiato o la verifica è scaduta. Verificalo di nuovo."
+  },
+  "login_saved": {
+    "message": "Nuovo accesso salvato nel tuo archivio DadoPass sbloccato."
   }
 }
