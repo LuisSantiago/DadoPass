@@ -7,7 +7,7 @@
 A local-first desktop password manager for Windows, macOS and Linux.</p>
 
 <p align="center">
-  <a href="https://github.com/LuisSantiago/DadoPass/releases/tag/v0.4.1-preview"><img alt="Published preview 0.4.1" src="https://img.shields.io/badge/Preview-v0.4.1-087D50?style=flat-square&logo=github&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/tag/v0.4.2-preview"><img alt="Published preview 0.4.2" src="https://img.shields.io/badge/Preview-v0.4.2-087D50?style=flat-square&logo=github&logoColor=white"></a>
   <a href="https://github.com/LuisSantiago/DadoPass/actions/workflows/build.yml"><img alt="Build status" src="https://github.com/LuisSantiago/DadoPass/actions/workflows/build.yml/badge.svg"></a>
 </p>
 
@@ -18,22 +18,22 @@ A local-first desktop password manager for Windows, macOS and Linux.</p>
 
 ## Download
 
-**Current published preview: v0.4.1.** Choose your platform to download the installer directly.
+**Current published preview: v0.4.2.** Choose your platform to download the installer directly.
 
 <p>
-  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.1-preview/DadoPass_0.4.1_x64_en-US.msi"><img alt="Download Windows x64 MSI" src="https://img.shields.io/badge/Windows-MSI%20x64-087D50?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xIDFoMTB2MTBIMXpNMTMgMWgxMHYxMEgxM3pNMSAxM2gxMHYxMEgxek0xMyAxM2gxMHYxMEgxM3oiLz48L3N2Zz4%3D&logoColor=white"></a>
-  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.1-preview/DadoPass_0.4.1_x64_portable.zip"><img alt="Download Windows x64 portable ZIP" src="https://img.shields.io/badge/Windows-Portable%20ZIP-4E4E4D?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xIDFoMTB2MTBIMXpNMTMgMWgxMHYxMEgxM3pNMSAxM2gxMHYxMEgxek0xMyAxM2gxMHYxMEgxM3oiLz48L3N2Zz4%3D&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.2-preview/DadoPass_0.4.2_x64_en-US.msi"><img alt="Download Windows x64 MSI" src="https://img.shields.io/badge/Windows-MSI%20x64-087D50?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xIDFoMTB2MTBIMXpNMTMgMWgxMHYxMEgxM3pNMSAxM2gxMHYxMEgxek0xMyAxM2gxMHYxMEgxM3oiLz48L3N2Zz4%3D&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.2-preview/DadoPass_0.4.2_x64_portable.zip"><img alt="Download Windows x64 portable ZIP" src="https://img.shields.io/badge/Windows-Portable%20ZIP-4E4E4D?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xIDFoMTB2MTBIMXpNMTMgMWgxMHYxMEgxM3pNMSAxM2gxMHYxMEgxek0xMyAxM2gxMHYxMEgxM3oiLz48L3N2Zz4%3D&logoColor=white"></a>
 </p>
 <p>
-  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.1-preview/DadoPass_0.4.1_aarch64.dmg"><img alt="Download macOS Apple Silicon DMG" src="https://img.shields.io/badge/macOS-Apple%20Silicon%20DMG-087D50?style=for-the-badge&logo=apple&logoColor=white"></a>
-  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.1-preview/DadoPass_0.4.1_x64.dmg"><img alt="Download macOS Intel DMG" src="https://img.shields.io/badge/macOS-Intel%20DMG-4E4E4D?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.2-preview/DadoPass_0.4.2_aarch64.dmg"><img alt="Download macOS Apple Silicon DMG" src="https://img.shields.io/badge/macOS-Apple%20Silicon%20DMG-087D50?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.2-preview/DadoPass_0.4.2_x64.dmg"><img alt="Download macOS Intel DMG" src="https://img.shields.io/badge/macOS-Intel%20DMG-4E4E4D?style=for-the-badge&logo=apple&logoColor=white"></a>
 </p>
 <p>
-  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.1-preview/DadoPass_0.4.1_amd64.AppImage"><img alt="Download Linux x64 AppImage" src="https://img.shields.io/badge/Linux-AppImage%20x64-087D50?style=for-the-badge&logo=linux&logoColor=white"></a>
-  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.1-preview/DadoPass_0.4.1_amd64.deb"><img alt="Download Linux x64 DEB" src="https://img.shields.io/badge/Linux-DEB%20x64-4E4E4D?style=for-the-badge&logo=linux&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.2-preview/DadoPass_0.4.2_amd64.AppImage"><img alt="Download Linux x64 AppImage" src="https://img.shields.io/badge/Linux-AppImage%20x64-087D50?style=for-the-badge&logo=linux&logoColor=white"></a>
+  <a href="https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.2-preview/DadoPass_0.4.2_amd64.deb"><img alt="Download Linux x64 DEB" src="https://img.shields.io/badge/Linux-DEB%20x64-4E4E4D?style=for-the-badge&logo=linux&logoColor=white"></a>
 </p>
 
-[Download the Chromium companion ZIP](https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.1-preview/DadoPass_0.4.1_Chromium.zip) · [Verify SHA-256 checksums](https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.1-preview/SHA256SUMS.txt) · [Other versions and release notes](https://github.com/LuisSantiago/DadoPass/releases)
+[Download the Chromium companion ZIP](https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.2-preview/DadoPass_0.4.2_Chromium.zip) · [Verify SHA-256 checksums](https://github.com/LuisSantiago/DadoPass/releases/download/v0.4.2-preview/SHA256SUMS.txt) · [Other versions and release notes](https://github.com/LuisSantiago/DadoPass/releases)
 
 **Unsigned development preview.** DadoPass has not been independently audited. Test only with fictitious credentials, including imports and backup restores. Keep OS protections enabled.
 
@@ -60,7 +60,7 @@ Keep logins, secure notes, cards, identities and API keys in separate folders or
 
 ## Local browser and suite integration
 
-The 0.4.1 preview supports an opt-in [Chromium companion](browser-extension/README.md). Install the unpacked extension, pair it in desktop Settings, visit a matching HTTPS login page, and select the entry to fill. The bridge listens on a random loopback port, requires an ephemeral pairing secret tied to the extension ID, and is revoked when the vault locks. No vault upload, browser-wide content scripts, or automatic form submission. The 0.4.2 desktop build adds a two-step **Save from this form** flow in version 0.2.0 of the companion: review the page and username, then confirm **Save to DadoPass**. The app creates an entry in the local vault without overwriting existing credentials. Saving requires both updated versions; the published 0.4.1 companion is fill-only.
+The 0.4.2 preview supports an opt-in [Chromium companion](browser-extension/README.md). Install the unpacked extension, pair it in desktop Settings, visit a matching HTTPS login page, and select the entry to fill. The bridge listens on a random loopback port, requires an ephemeral pairing secret tied to the extension ID, and is revoked when the vault locks. No vault upload, browser-wide content scripts, or automatic form submission. The 0.4.2 desktop build adds a two-step **Review login on this page** flow in version 0.2.0 of the companion: review the page and username, then confirm **Save to DadoPass**. The app creates an entry in the local vault without overwriting existing credentials. Saving requires DadoPass 0.4.2 or newer and companion version 0.2.0 or newer; earlier desktop versions are fill-only.
 
 For **DadoDatabase**, create a Database entry with a compatible SQL connection URL (or Engine, Host, Port and Database fields), username and password. Click **Copy for DadoDatabase** and paste the URL into that application's existing Import connection URL field. This copies a credential-bearing URL to the expiring clipboard; it does not transmit credentials in URLs or command-line arguments between processes.
 
