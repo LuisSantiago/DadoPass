@@ -101,3 +101,8 @@ Do not include real credentials, vault files, backup files or unredacted imports
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) for the version-by-version history.
+
+
+### Windows Microsoft Store package
+
+The Windows GitHub Actions build creates a separate unsigned MSIX artifact. See [Microsoft Store packaging and signing](docs/windows-store.md) for identity configuration, testing and submission.

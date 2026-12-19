@@ -25,6 +25,8 @@ jobs:
             target: x86_64-apple-darwin
             bundles: dmg
     runs-on: ${{ matrix.os }}
+    env:
+      DADO_FEEDBACK_APP_ID: ${{ vars.DADO_FEEDBACK_APP_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,6 +48,22 @@ jobs:
       - run: node --experimental-strip-types --test tests/*.test.mts
       - run: cargo test --manifest-path src-tauri/Cargo.toml --target ${{ matrix.target }}
       - run: npm run tauri -- build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      - name: Package unsigned Windows MSIX
+        if: runner.os == 'Windows' && github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          STORE_PACKAGE_NAME: ${{ vars.STORE_PACKAGE_NAME }}
+          STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER }}
+          STORE_PUBLISHER_DISPLAY_NAME: ${{ vars.STORE_PUBLISHER_DISPLAY_NAME }}
+          STORE_PACKAGE_VERSION: ${{ vars.STORE_PACKAGE_VERSION }}
+        run: ./scripts/package-msix.ps1 -Target ${{ matrix.target }}
+      - name: Upload Windows Store package
+        if: runner.os == 'Windows' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Store-MSIX-DadoPass-x64
+          path: store-package/
+          if-no-files-found: error
       - name: Package portable Windows ZIP
         if: runner.os == 'Windows'
         shell: pwsh

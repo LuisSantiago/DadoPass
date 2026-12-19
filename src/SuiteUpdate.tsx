@@ -1,4 +1,5 @@
 import {forwardRef,useEffect,useImperativeHandle,useRef,useState} from 'react';
+import Feedback from './Feedback';
 import {createPortal} from 'react-dom';
 import {invoke} from '@tauri-apps/api/core';
 import {openUrl} from '@tauri-apps/plugin-opener';
@@ -32,21 +33,22 @@ export function SuitePrinciples({lang}:{lang:string}){
 }
 
 export function SuiteAbout({lang,build,app,version}:{lang:string;build?:BuildInfo;app:string;version?:string}){
- const t=suiteLabels(lang),c=preloadCopy[lang]??preloadCopy.en,[localBuild,setLocalBuild]=useState<BuildInfo>();
- useEffect(()=>{if(!build)void invoke<BuildInfo>('suite_build_info').then(setLocalBuild).catch(()=>{})},[build]);
+ const t=suiteLabels(lang),c=preloadCopy[lang]??preloadCopy.en,[localBuild,setLocalBuild]=useState<BuildInfo>(),[feedback,setFeedback]=useState(false);
+ useEffect(()=>{if(build)return;let active=true;void invoke<BuildInfo>('suite_build_info').then(info=>{if(active)setLocalBuild(info)}).catch(()=>{});return()=>{active=false}},[build]);
  const info=build??localBuild;const open=(url:string)=>void openUrl(url).catch(()=>alert(t[8]));
  return <div className="suite-info" dir={lang==='ar'?'rtl':undefined}>
-  <strong>{app} · {t[13]} {info?.version??version??'…'}</strong>
-  {info&&<p className="suite-meta">{t[12]}: {info.build} · {info.platform}/{info.arch} · {info.revision.slice(0,12)}</p>}
+  <div className="dado-about-brand"><img src={dadoLogo} alt="Dado Estudio"/><div><h3>{app}</h3><span>{t[13]} {info?.version??version??'…'}</span></div></div>
+  {info&&<dl className="dado-about-meta"><dt>{t[12]}</dt><dd>{info.build} · {info.revision.slice(0,12)}</dd><dt>{lang==='es'?'Sistema':'System'}</dt><dd>{info.platform} / {info.arch}</dd></dl>}
   <SuitePrinciples lang={lang}/>
   <p>{c.privacyDetail}</p>
-  <p>{t[1]} <button type="button" onClick={()=>open(developer)}>dadoestudio.com</button> · Luis Santiago</p>
-  <div className="suite-menu"><button type="button" onClick={()=>open(sponsor)}><Coffee size={15}/>{t[2]}</button></div>
+  <div className="dado-about-actions"><button type="button" onClick={()=>open(developer)}>dadoestudio.com</button><button type="button" onClick={()=>open(sponsor)}><Coffee size={15}/>{t[2]}</button><button type="button" aria-expanded={feedback} onClick={()=>setFeedback(v=>!v)}>{lang==='es'?'Soporte y contacto':'Support & contact'}</button></div>
+  {feedback&&<Feedback lang={lang} app={app}/>}
+
  </div>;
 }
 
 type Mode='preload'|'manual'|'update';
-type Status='idle'|'checking'|'current'|'available'|'unavailable'|'disabled'|'error'|'skipped';
+type Status='store'|'idle'|'checking'|'current'|'available'|'unavailable'|'disabled'|'error'|'skipped';
 export type SuiteUpdateHandle={openUpdates:()=>void};
 type Props={app:string;lang:string;ready:boolean;auto:boolean;compact?:boolean;version?:string;
  showAtStartup:boolean;onShowAtStartup:(show:boolean)=>void;onAuto?:(value:boolean)=>void;onDialogOpen?:(open:boolean)=>void};
@@ -86,10 +88,11 @@ export const SuiteUpdate=forwardRef<SuiteUpdateHandle,Props>(function SuiteUpdat
   try{
    const {info,records}=await deadline((async()=>{
     const info=build??await invoke<BuildInfo>('suite_build_info');
-    const records=await invoke<unknown>('suite_releases');
+    const records=info.store?null:await invoke<unknown>('suite_releases');
     return {info,records};
    })(),timeout);
    setBuild(info);
+   if(info.store){setStatus('store');checking.current=false;return;}
    const answer=evaluateCatalogue(records,app,info);
    result=answer.status;
    if(answer.status==='available'){
@@ -123,13 +126,13 @@ export const SuiteUpdate=forwardRef<SuiteUpdateHandle,Props>(function SuiteUpdat
   try{await openUrl(pending.url);dismiss()}catch{setDownloadError(true)}
  }
  const busy=status==='checking';
- const statusText=busy?t[5]:status==='available'?t[6]:status==='current'?c.current:
- status==='unavailable'?c.unavailable:status==='disabled'?c.disabled:status==='skipped'?c.skipped:status==='error'?t[8]:'';
+ const statusText=build?.store?(lang==='es'?'Las actualizaciones se gestionan desde Microsoft Store.':'Updates are managed by Microsoft Store.'):busy?t[5]:status==='available'?t[6]:status==='current'?c.current:
+ status==='store'?(lang==='es'?'Las actualizaciones se gestionan desde Microsoft Store.':'Updates are managed by Microsoft Store.'):status==='unavailable'?c.unavailable:status==='disabled'?c.disabled:status==='skipped'?c.skipped:status==='error'?t[8]:'';
  const versionText=build?.version??version??'…';
  const isPreload=mode==='preload';
- const canDownload=!!pending&&(status==='available'||status==='skipped');
+ const canDownload=!build?.store&&!!pending&&(status==='available'||status==='skipped');
  return <>
-  <button type="button" className="suite-trigger" title={t[0]} aria-label={t[0]} onClick={()=>void check(true)}>
+  <button type="button" className="suite-trigger" title={t[0]} aria-label={t[0]} onClick={()=>show('manual')}>
    {busy?<RefreshCw size={16} className="spinning"/>:<Info size={16}/>} {!compact&&t[0]}
   </button>
   {busy&&!mode&&<span className="suite-progress suite-mini-progress" role="progressbar" aria-label={t[5]}/>}
@@ -155,9 +158,9 @@ export const SuiteUpdate=forwardRef<SuiteUpdateHandle,Props>(function SuiteUpdat
      <button type="button" className="primary" onClick={dismiss}>{c.continue}</button>
     </>}</div>
    </div>:<>
-    {onAuto&&<label className="preload-check"><input type="checkbox" checked={auto} onChange={e=>onAuto(e.target.checked)}/>{t[4]}</label>}
+    {onAuto&&!build?.store&&<label className="preload-check"><input type="checkbox" checked={auto} onChange={e=>onAuto(e.target.checked)}/>{t[4]}</label>}
     <label className="preload-check"><input type="checkbox" checked={showAtStartup} onChange={e=>onShowAtStartup(e.target.checked)}/>{c.showAtStartup}</label>
-    <div className="suite-menu">{canDownload?<><button type="button" onClick={skip}>{t[10]}</button><button type="button" className="primary" onClick={()=>void download()}><Download size={15}/>{t[9]}</button></>:<button type="button" disabled={busy} onClick={()=>void check(true)}>{t[4]}</button>}<button type="button" onClick={dismiss}>{t[11]}</button></div>
+    <div className="suite-menu">{canDownload?<><button type="button" onClick={skip}>{t[10]}</button><button type="button" className="primary" onClick={()=>void download()}><Download size={15}/>{t[9]}</button></>:<button type="button" disabled={busy||!!build?.store} onClick={()=>void check(true)}>{t[4]}</button>}<button type="button" onClick={dismiss}>{t[11]}</button></div>
    </>}
   </dialog>,document.body)}
  </>;

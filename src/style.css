@@ -63,3 +63,17 @@
 /* A modal opened from Help must not inherit the inert header. */
 .suite-dialog{pointer-events:auto!important}
 .quick-overlay{position:fixed;inset:0;display:grid;place-items:start center;padding:9vh 15px 15px;background:#0007;z-index:1500}.quick-search{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 70px #0005;padding:20px;width:min(520px,100%);max-height:80vh;overflow:auto}.quick-search h2{margin:0 0 12px}.quick-search .value{padding:9px 0}.quick-search .value button{flex-shrink:0}.audit-section{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.audit-section h3{width:100%;margin:12px 0 5px}
+
+/* Shared about and feedback layout: one visual hierarchy in the suite. */
+.dado-about-brand{display:flex;align-items:center;gap:14px;padding:4px 0 12px}.dado-about-brand img{width:62px;height:62px;object-fit:contain;flex-shrink:0}.dado-about-brand h3{margin:0 0 3px;font-size:1.55rem}.dado-about-brand span{font-size:13px;opacity:.8}
+.dado-about-meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px;font-size:12px;padding:10px 12px;border:1px solid var(--line,#8885);border-radius:8px;margin:6px 0 12px}.dado-about-meta dt{opacity:.7}.dado-about-meta dd{margin:0;overflow-wrap:anywhere}
+.dado-about-actions,.dado-feedback-actions,.dado-feedback-tabs{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.dado-about-actions{margin-top:12px}
+.suite-info .dado-about-actions button,.dado-feedback button:not(.primary){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:6px 9px;border:1px solid var(--line,#8888);border-radius:7px;background:transparent;color:inherit;text-decoration:none}
+.dado-feedback{display:grid;gap:10px;margin-top:12px;text-align:start;min-width:0}.dado-feedback label{display:grid;gap:5px;min-width:0}.dado-feedback input,.dado-feedback textarea{box-sizing:border-box;width:100%;min-width:0;color:inherit;background:var(--bg,var(--surface,transparent));border:1px solid var(--line,#8888);padding:8px;border-radius:6px;font:inherit}.dado-feedback textarea{min-height:90px;resize:vertical}.dado-feedback small{font-size:12px;line-height:1.45;opacity:.85}
+.dado-feedback .primary{padding:7px 12px;border-radius:7px;text-decoration:none}.dado-feedback button[aria-pressed=true]{border-color:var(--accent,currentColor);background:var(--hover,#8882);font-weight:600}.dado-feedback button:disabled{opacity:.55;cursor:not-allowed}.dado-feedback .feedback-ok{color:inherit;font-weight:600}.dado-feedback .feedback-error{color:inherit;border-inline-start:3px solid #d55959;padding-inline-start:8px}
+.suite-dialog{width:min(520px,calc(100vw - 32px));box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
+.suite-info .dado-feedback .primary{background:var(--accent,#376bd2);color:white;border:1px solid transparent;padding:8px 13px}
+
+.pass-list-pages{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);border-top:1px solid var(--line);padding:8px;font-size:12px}.pass-list-pages button{padding:5px 12px}.suite-info .dado-feedback .primary{background:var(--green)}
+
+.dado-feedback button[aria-pressed=true]{border-color:var(--green);background:var(--selected)}

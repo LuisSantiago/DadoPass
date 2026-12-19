@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod suite;
+mod feedback;
 mod vault;
 mod quick_pin;
 mod advanced;
@@ -261,7 +262,7 @@ fn main(){
             });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![suite::suite_build_info,suite::suite_releases,browser::enable_browser,browser::disable_browser,browser::browser_status,browser::copy_browser_pairing,integrations::read_totp_qr,integrations::sync_folder,biometric::biometric_status,biometric::enable_biometric,biometric::disable_biometric,biometric::unlock_biometric,quit_application,close_to_tray,pin_status,set_pin,disable_pin,unlock_pin,configure_security,configure_backup,list_backups,clear_backups,generate_passphrase,attach_file,remove_attachment,export_attachment,generate_pin,vault_profiles,select_vault,status,create_vault,unlock,lock,list,get_entry,save_entry,action,add_folder,rename_folder,delete_folder,export_vault,import_vault,change_password,generate_password,totp,copy_field,audit])
+        .invoke_handler(tauri::generate_handler![suite::suite_build_info,suite::suite_releases,feedback::feedback_available,feedback::submit_feedback,browser::enable_browser,browser::disable_browser,browser::browser_status,browser::copy_browser_pairing,integrations::read_totp_qr,integrations::sync_folder,biometric::biometric_status,biometric::enable_biometric,biometric::disable_biometric,biometric::unlock_biometric,quit_application,close_to_tray,pin_status,set_pin,disable_pin,unlock_pin,configure_security,configure_backup,list_backups,clear_backups,generate_passphrase,attach_file,remove_attachment,export_attachment,generate_pin,vault_profiles,select_vault,status,create_vault,unlock,lock,list,get_entry,save_entry,action,add_folder,rename_folder,delete_folder,export_vault,import_vault,change_password,generate_password,totp,copy_field,audit])
         .run(tauri::generate_context!()).expect("DadoPass startup failed");
 }
 #[cfg(test)] mod tests{#[test] fn totp_vector(){assert_eq!(super::code("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",59).unwrap(),"287082");}}

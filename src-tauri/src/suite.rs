@@ -1,11 +1,24 @@
 use serde_json::{json, Value};
 use std::time::Duration;
 
+// A packaged Win32 app is updated by the Store, not by a downloaded installer.
+#[cfg(target_os = "windows")]
+fn packaged() -> bool {
+    #[link(name = "kernel32")]
+    extern "system" { fn GetCurrentPackageFullName(length: *mut u32, name: *mut u16) -> i32; }
+    let mut length = 0u32;
+    // ERROR_INSUFFICIENT_BUFFER (122) means a package identity exists.
+    unsafe { GetCurrentPackageFullName(&mut length, std::ptr::null_mut()) == 122 }
+}
+#[cfg(not(target_os = "windows"))]
+fn packaged() -> bool { false }
+
+
 #[tauri::command]
 pub fn suite_build_info() -> Value {
     json!({"version":env!("CARGO_PKG_VERSION"),"platform":std::env::consts::OS,
         "arch":std::env::consts::ARCH,"build":if cfg!(debug_assertions){"debug"}else{"release"},
-        "revision":option_env!("GITHUB_SHA").unwrap_or("local")})
+        "store":packaged(),"revision":option_env!("GITHUB_SHA").unwrap_or("local")})
 }
 
 #[tauri::command]
@@ -18,7 +31,7 @@ pub async fn suite_releases() -> Result<Vec<Value>, String> {
 async fn fetch_releases() -> Result<Vec<Value>, String> {
     let client = reqwest::Client::builder().timeout(Duration::from_secs(5))
         .redirect(reqwest::redirect::Policy::none()).build().map_err(|_| "Update client unavailable")?;
-    let endpoint = "https://dadoapi.in.com.es//api/records/v1/application_releases?limit=12";
+    let endpoint = "https://dadoapi.in.com.es/api/records/v1/application_releases?limit=12";
     let start = std::time::Instant::now();
     let mut records = Vec::new();
     let mut cursor: Option<String> = None;

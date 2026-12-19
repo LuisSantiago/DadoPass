@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.3] - 2026-12-19
+
+- Unify the About window and voluntary bug, suggestion and contact forms; align each request with the TrailBase record schema.
+- Build unsigned Windows MSIX packages with configurable Partner Center identity alongside existing installers.
+- Memoize filtered vault lists and render at most 150 entries per page.
+- Correct the update-service URL and delegate updates to Microsoft Store for packaged installations.
+
+
 User-facing changes are grouped by version, newest first. Downloadable builds are listed under [GitHub Releases](https://github.com/LuisSantiago/DadoPass/releases).
 
 ## [0.4.2] - Suite startup and vault usability

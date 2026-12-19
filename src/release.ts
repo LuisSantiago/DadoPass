@@ -1,4 +1,4 @@
-export type BuildInfo={version:string;platform:string;arch:string;build:string;revision:string};
+export type BuildInfo={version:string;platform:string;arch:string;build:string;revision:string;store?:boolean};
 export type ReleaseRecord={version?:unknown;status?:unknown;channel?:unknown;is_latest?:unknown;release_notes?:unknown;[key:string]:unknown};
 export type Release={version:string;notes:string;url:string;channel:string};
 const VERSION=/^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
