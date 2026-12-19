@@ -2,19 +2,19 @@
 
 User-facing changes are grouped by version, newest first. Downloadable builds are listed under [GitHub Releases](https://github.com/LuisSantiago/DadoPass/releases).
 
-## 0.4.2 — Suite startup and vault usability
+## [0.4.2] - Suite startup and vault usability
 
 - Match the Dado Suite welcome panel while retaining DadoPass's green accent. Startup update checks are bounded to two seconds while the panel is visible; manual checks retain a longer deadline.
 - Dismissing the startup panel during a check no longer opens a second dialog when an update result arrives.
 - Improve vault selection and prevent stale entry reloads from repopulating a locked vault.
 - The Chromium companion can save a login with explicit confirmation into the active local vault without overwriting existing entries. Filling and saving check the exact HTTPS origin and document; neither submits a form or captures credentials in the background. Saving requires extension 0.2.0 and desktop 0.4.2.
 
-## 0.4.1 — Optional session-only platform unlock
+## [0.4.1] - Optional session-only platform unlock
 
 - Optional session-only Windows Hello / macOS Touch ID unlock, enrolled using the current vault master password and a native OS verification prompt. No biometric data, master password or key is written to disk by this feature. The app deliberately keeps the vault key in zeroizing process memory while enabled, even when locked, for up to eight hours. It is cleared on exit, disable, profile/password change or detected suspension. Restarting still requires the master password. Linux does not offer OS unlock. Windows Hello may use the OS PIN. Actual hardware verification requires desktop testing.
 - Additional native tests for synthetic QR decoding and biometric lease validity.
 
-## 0.4.0 — Local browser companion and folder exchange
+## [0.4.0] - Local browser companion and folder exchange
 
 - Local Chromium companion with site-specific, user-initiated password filling and temporary pairing.
 - Offline import of TOTP secrets from PNG/JPEG QR images (one supported 6-digit, 30-second SHA-1 TOTP URI per image).
@@ -24,7 +24,7 @@ User-facing changes are grouped by version, newest first. Downloadable builds ar
 - Added a Windows no-install ZIP and a Chromium extension ZIP to the preview release.
 
 
-## 0.3.0 — Multiple vaults and local recovery
+## [0.3.0] - Multiple vaults and local recovery
 
 - Shared localized Dado Suite welcome and update check, optional startup display, version status, and explicit download or skip.
 - Multiple independent local vaults, each with its own master password. Vault names are non-secret local preferences; the existing vault remains the default.
@@ -35,10 +35,10 @@ User-facing changes are grouped by version, newest first. Downloadable builds ar
 - Random 6–12-word passphrases using the [EFF large wordlist](https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt) (Electronic Frontier Foundation, 2016).
 - Password-protected KeePass KDBX import using the Rust keepass library, including standard entries, groups, custom fields and tags. KeePass keyfiles, attachments and prior revisions are not migrated. Browser and 1Password CSV imports accept recognized login columns; 1PUX is not supported. Always keep original exports until migration is verified.
 
-## 0.2.0 — Desktop vault workflows
+## [0.2.0] - Desktop vault workflows
 
 - Added tray locking, a session-only quick unlock PIN, import tools, vault management and app-specific update checks.
 
-## 0.1.0 — First desktop preview
+## [0.1.0] - First desktop preview
 
 - Added the local encrypted vault, multilingual desktop interface and Windows, macOS and Linux packages.
