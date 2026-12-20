@@ -58,6 +58,7 @@ jobs:
           New-Item -ItemType Directory -Force artifacts,stage | Out-Null
           Copy-Item native/target/${{ matrix.target }}/release/dadopass.exe stage/DadoPass.exe
           Copy-Item docs/native-portable.txt stage/portable.txt
+          Copy-Item LICENSE stage/LICENSE.txt
           Copy-Item native/ui/icons/LICENSE stage/THIRD-PARTY-NOTICES.txt
           Compress-Archive -Path stage/* -DestinationPath "artifacts/DadoPass_${env:DADO_VERSION}_native_x64_portable.zip"
       - name: Package unsigned Windows MSIX
@@ -83,6 +84,7 @@ jobs:
           mkdir -p artifacts stage/DEBIAN stage/usr/bin stage/usr/share/applications stage/usr/share/icons/hicolor/512x512/apps stage/usr/share/doc/dadopass
           install -m755 native/target/${{ matrix.target }}/release/dadopass stage/usr/bin/dadopass
           install -m644 native/assets/icon.png stage/usr/share/icons/hicolor/512x512/apps/dadopass.png
+          install -m644 LICENSE stage/usr/share/doc/dadopass/LICENSE.txt
           install -m644 native/ui/icons/LICENSE stage/usr/share/doc/dadopass/THIRD-PARTY-NOTICES.txt
           cat > stage/DEBIAN/control <<CONTROL
           Package: dadopass
@@ -102,7 +104,7 @@ jobs:
           Terminal=false
           DESKTOP
           dpkg-deb --build --root-owner-group stage "artifacts/DadoPass_${DADO_VERSION}_native_amd64.deb"
-          tar -czf "artifacts/DadoPass_${DADO_VERSION}_native_amd64.tar.gz" -C "$PWD/stage/usr/bin" dadopass -C "$PWD/stage/usr/share/doc/dadopass" THIRD-PARTY-NOTICES.txt
+          tar -czf "artifacts/DadoPass_${DADO_VERSION}_native_amd64.tar.gz" -C "$PWD/stage/usr/bin" dadopass -C "$PWD/stage/usr/share/doc/dadopass" THIRD-PARTY-NOTICES.txt LICENSE.txt
       - name: Package macOS
         if: runner.os == 'macOS'
         shell: bash
@@ -114,6 +116,7 @@ jobs:
             sips -z "$((size*2))" "$((size*2))" native/assets/icon.png --out "icon.iconset/icon_${size}x${size}@2x.png" >/dev/null
           done
           iconutil -c icns icon.iconset -o stage/DadoPass.app/Contents/Resources/icon.icns
+          cp LICENSE stage/DadoPass.app/Contents/Resources/LICENSE.txt
           cp native/ui/icons/LICENSE stage/DadoPass.app/Contents/Resources/THIRD-PARTY-NOTICES.txt
           cat > stage/DadoPass.app/Contents/Info.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>

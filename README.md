@@ -16,7 +16,7 @@ A local-first desktop password manager for Windows, macOS and Linux.</p>
   <a href="https://github.com/sponsors/LuisSantiago"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-Sponsor-087D50?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
 </p>
 
-## Native Slint development preview (0.5.2)
+## Native Slint development preview (0.5.3)
 
 The `main` branch now builds DadoPass as a native Rust/Slint desktop app, using the software renderer and no embedded web browser. The native interface uses the original DadoPass palette, familiar vault navigation, rounded native controls and Lucide icons. [Native build artifacts](https://github.com/LuisSantiago/DadoPass/actions/workflows/build.yml) target Windows x64, Linux x64 and macOS Intel/Apple Silicon. These are experimental builds for testing with dummy data. The existing published downloads below remain available.
 
@@ -27,9 +27,11 @@ cargo run --locked --manifest-path native/Cargo.toml
 cargo test --locked --manifest-path native/Cargo.toml
 ```
 
-[Light theme](docs/screenshots/native-0.5.1-light.png) · [Dark theme](docs/screenshots/native-0.5.1-dark.png) (native software-rendered previews, fictional data).
+[Light theme](docs/screenshots/native-0.5.3-light.png) · [Dark theme](docs/screenshots/native-0.5.3-dark.png) · [Welcome](docs/screenshots/native-welcome.png) (native software-rendered previews, fictional data).
 
 See [native preview notes](docs/native.md) for build prerequisites, migration and memory measurement.
+
+[![Made with Slint](docs/slint-attribution.png)](https://slint.dev/)
 
 ## Download
 
@@ -121,3 +123,8 @@ See [CHANGELOG.md](CHANGELOG.md) for the version-by-version history.
 ### Windows Microsoft Store package
 
 The Windows GitHub Actions build creates a separate unsigned MSIX artifact. See [Microsoft Store packaging and signing](docs/windows-store.md) for identity configuration, testing and submission.
+
+
+## License
+
+The application source code is available under the [MIT license](LICENSE). Third-party dependencies retain their respective licenses.

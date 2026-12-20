@@ -277,6 +277,19 @@ fn refresh(ui: &AppWindow, s: &mut State, store: &core::Store) -> R<()> {
     s.folders = folders;
     s.folders.sort();
     ui.set_folders(strings(s.folders.clone()));
+    let mut counts = HashMap::<&str, usize>::new();
+    for entry in &s.entries {
+        if !entry.deleted {
+            *counts.entry(entry.folder.as_str()).or_default() += 1;
+        }
+    }
+    ui.set_folder_counts(strings(s.folders.iter().map(|name| {
+        counts
+            .get(name.as_str())
+            .copied()
+            .unwrap_or_default()
+            .to_string()
+    })));
     display_rows(ui, s);
     Ok(())
 }
@@ -320,6 +333,7 @@ fn clear_ui(ui: &AppWindow, s: &mut State, store: &core::Store) {
     ui.set_query("".into());
     ui.set_rows(model(Vec::new()));
     ui.set_folders(model(Vec::new()));
+    ui.set_folder_counts(model(Vec::new()));
     ui.set_audit_rows(model(Vec::new()));
     ui.set_audit_text("".into());
     ui.set_backup_list(model(Vec::new()));
@@ -1247,7 +1261,13 @@ pub(crate) fn run() -> Result<(), Box<dyn std::error::Error>> {
     ui.set_tray_available(tray.is_some());
     apply_prefs(&ui, &state.borrow(), host.state::<core::Store>());
     refresh_profiles(&ui, &mut state.borrow_mut(), host.state::<core::Store>())?;
-    crate::suite_native::attach(&ui, rt.clone(), host.state::<core::Store>().root.clone(), "DadoPass", 3);
+    crate::suite_native::attach(
+        &ui,
+        rt.clone(),
+        host.state::<core::Store>().root.clone(),
+        "DadoPass",
+        3,
+    );
     let hotkey = HotKey::new(
         Some(
             (if cfg!(target_os = "macos") {

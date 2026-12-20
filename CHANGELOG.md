@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.3] Native development preview
+
+- Consistent welcome and support screen with donation, update check and product-specific tip.
+- Ctrl+F / Cmd+F focuses search; rounded scroll rails and improved navigation.
+- Folder cards now show item counts and the selected folder more clearly.
+
 ## [0.5.2] Native development preview
 
 - Unified native Dado visual language, welcome, update catalogue and support.

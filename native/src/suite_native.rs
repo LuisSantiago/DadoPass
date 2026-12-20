@@ -317,6 +317,9 @@ pub fn attach(
                     }
                 }
             }
+            "coffee" => {
+                let _ = open::that("https://github.com/sponsors/LuisSantiago");
+            }
             "website" => {
                 let _ = open::that("https://www.dadoestudio.com/");
             }

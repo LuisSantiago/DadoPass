@@ -37,6 +37,7 @@ New-Item -ItemType Directory -Force -Path $assets,$Output | Out-Null
 $outDir = (Resolve-Path $Output).Path
 try {
   Copy-Item -LiteralPath $source -Destination (Join-Path $stage $exe)
+  Copy-Item -LiteralPath "LICENSE" -Destination (Join-Path $stage "LICENSE.txt")
   Copy-Item -LiteralPath "native/ui/icons/LICENSE" -Destination (Join-Path $stage "THIRD-PARTY-NOTICES.txt")
   Add-Type -AssemblyName System.Drawing
   $image = [System.Drawing.Image]::FromFile((Resolve-Path 'native/assets/icon.png').Path)

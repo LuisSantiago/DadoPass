@@ -1,6 +1,6 @@
 import { SuiteOverlay } from "suite.slint";
-import { ComboBox, ListView, ScrollView, SpinBox, Palette, AboutSlint } from "std-widgets.slint";
-import { DadoTheme, Heading, Muted, FieldLabel, SectionTitle, Divider, Button, SideButton, LineEdit, TextEdit, CheckBox, ValueText, EntryIcon } from "theme.slint";
+import { ComboBox, ListView, ScrollView, SpinBox, Palette } from "std-widgets.slint";
+import { ScrollRail, FolderButton, DadoTheme, Heading, Muted, FieldLabel, SectionTitle, Divider, Button, SideButton, LineEdit, TextEdit, CheckBox, ValueText, EntryIcon } from "theme.slint";
 
 export struct VaultRow { id: string, title: string, subtitle: string, kind: string, favorite: bool, marked: bool }
 export struct DetailRow { name: string, value: string }
@@ -33,7 +33,7 @@ export component AppWindow inherits Window {
     in-out property <bool> fatal;
     in-out property <bool> pin-mode;
     in-out property <int> pin-remaining;
-    in-out property <string> version: "0.5.2";
+    in-out property <string> version: "0.5.3";
     in-out property <string> status;
     in-out property <string> auth-password;
     in-out property <string> auth-confirm;
@@ -45,6 +45,7 @@ export component AppWindow inherits Window {
     in-out property <string> query;
     in-out property <[VaultRow]> rows;
     in-out property <[string]> folders;
+    in-out property <[string]> folder-counts;
     in-out property <int> folder-index: 0;
     in-out property <string> page-text: "0";
     in-out property <bool> prev-page;
@@ -130,11 +131,16 @@ export component AppWindow inherits Window {
         if kind == "passkey_reference" { return root.es ? "Referencia de passkey" : "Passkey reference"; }
         return kind;
     }
+    in-out property <bool> search-focus-request;
     changed dark => { DadoTheme.dark = root.dark; Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light; }
     init => { DadoTheme.dark = root.dark; Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light; }
 
+    forward-focus: app-focus;
+    app-focus := FocusScope {
+        width:root.width; height:root.height; x:0px; y:0px;
+        KeyBinding { keys: @keys(Control + F); enabled: root.unlocked && !root.busy && !root.editing && !root.suite-welcome && !root.suite-open && !root.confirm-open; activated => { root.search-focus-request = !root.search-focus-request; } }
     if !root.unlocked && root.panel == "vault": ScrollView {
-        VerticalLayout {
+    VerticalLayout {
             padding: 28px;
             spacing: 16px;
             alignment: center;
@@ -180,7 +186,7 @@ export component AppWindow inherits Window {
                     }
                 }
             }
-            Muted { text: "DadoPass v" + root.version + " · Rust + Slint"; horizontal-alignment: center; }
+            Muted { text: "DadoPass v" + root.version; horizontal-alignment: center; }
         }
     }
 
@@ -201,7 +207,7 @@ export component AppWindow inherits Window {
                 if root.unlocked: HorizontalLayout {
                     max-width: 410px; spacing: 8px;
                     Rectangle { width: 17px; Image { source: @image-url("icons/search.svg"); width: 17px; height: 17px; y: (parent.height - self.height) / 2; colorize: DadoTheme.muted; } }
-                    LineEdit { text <=> root.query; placeholder-text: root.es ? "Buscar en la caja fuerte…" : "Search vault…"; enabled: !root.busy && !root.editing; edited => { root.command("search", ""); } }
+                    search-input := LineEdit { focus-request:root.search-focus-request; text <=> root.query; placeholder-text: root.es ? "Buscar en la caja fuerte…" : "Search vault…"; enabled: !root.busy && !root.editing; edited => { root.command("search", ""); } }
                 }
                 Button { text: root.unlocked ? (root.es ? "Bloquear" : "Lock") : (root.es ? "Volver" : "Back"); icon: root.unlocked ? @image-url("icons/lock.svg") : @image-url("icons/arrow-left.svg"); clicked => { root.command(root.unlocked ? "lock" : "panel", "vault"); } }
             }
@@ -223,11 +229,11 @@ export component AppWindow inherits Window {
                     SideButton { compact: root.height < 670px; text: root.es ? "Favoritos" : "Favorites"; icon: @image-url("icons/star.svg"); checked: root.view == "favorites" && root.panel == "vault"; clicked => { root.command("view", "favorites"); } }
                     SideButton { compact: root.height < 670px; text: root.es ? "Papelera" : "Trash"; icon: @image-url("icons/trash.svg"); checked: root.view == "trash" && root.panel == "vault"; clicked => { root.command("view", "trash"); } }
                     Rectangle { height: root.height < 670px ? 3px : 10px; }
-                    FieldLabel { text: root.es ? "Carpetas" : "Folders"; }
+                    HorizontalLayout { FieldLabel { text: root.es ? "Carpetas" : "Folders"; } Muted { text: "" + root.folders.length; horizontal-alignment: right; } }
                     if root.folders.length == 0: Muted { text: root.es ? "Sin carpetas" : "No folders"; font-size: 11px; }
-                    ListView { min-height: 46px; vertical-stretch: 1;
-                        for folder[i] in root.folders: SideButton { height: 36px; text: folder; compact: true; icon: @image-url("icons/folder.svg"); checked: root.view == "f:" + folder && root.panel == "vault"; clicked => { root.command("view", "f:" + folder); } }
-                    }
+                    HorizontalLayout { spacing: 4px; vertical-stretch: 1; scroll-list-0 := ListView { vertical-scrollbar-policy: always-off; horizontal-scrollbar-policy: always-off; min-height: 46px; vertical-stretch: 1;
+                        for folder[i] in root.folders: FolderButton { width:scroll-list-0.visible-width; text: folder; count: i < root.folder-counts.length ? root.folder-counts[i] : ""; checked: root.view == "f:" + folder && root.panel == "vault"; clicked => { root.command("view", "f:" + folder); } }
+                    } ScrollRail { content-size: scroll-list-0.content-height; viewport-size: scroll-list-0.visible-height; position <=> scroll-list-0.content-y; } }
                     LineEdit { min-height: root.height < 670px ? 32px : 39px; text <=> root.folder-name; placeholder-text: root.es ? "Nombre de carpeta" : "Folder name"; enabled: !root.busy; }
                     HorizontalLayout { spacing: 5px;
                         Button { text: root.es ? "Añadir" : "Add"; icon: @image-url("icons/folder-plus.svg"); compact: true; enabled: !root.folder-name.is-empty; clicked => { root.command("folder-add", ""); } }
@@ -270,7 +276,7 @@ export component AppWindow inherits Window {
                         Image { source: @image-url("icons/search.svg"); width: 27px; height: 27px; colorize: DadoTheme.muted; }
                         Muted { text: root.es ? "No hay entradas" : "No entries"; horizontal-alignment: center; }
                     }
-                    if root.rows.length > 0: ListView { vertical-stretch: 1;
+                    if root.rows.length > 0: HorizontalLayout { spacing: 4px; vertical-stretch: 1; scroll-list-1 := ListView { vertical-scrollbar-policy: always-off; horizontal-scrollbar-policy: always-off; vertical-stretch: 1;
                         for row[i] in root.rows: Rectangle {
                             height: 66px;
                             private property <bool> active: root.selected-id == row.id || row.marked;
@@ -301,7 +307,7 @@ export component AppWindow inherits Window {
                                 return reject;
                             } }
                         }
-                    }
+                    } ScrollRail { content-size: scroll-list-1.content-height; viewport-size: scroll-list-1.visible-height; position <=> scroll-list-1.content-y; } }
                     Divider {}
                     HorizontalLayout { spacing: 8px;
                         Button { text: "‹"; compact: true; enabled: root.prev-page; clicked => { root.command("page", "-1"); } }
@@ -427,7 +433,7 @@ export component AppWindow inherits Window {
                         Rectangle { height: 7px; } Divider {} SectionTitle { text: root.es ? "PIN temporal" : "Temporary PIN"; }
                         LineEdit { text <=> root.pin; input-type: password; placeholder-text: "PIN (4-12)"; }
                         HorizontalLayout { spacing: 7px; Button { text: root.es ? "Activar PIN (usa contraseña actual)" : "Enable PIN (uses current password)"; clicked => { root.command("pin-enable", ""); } } Button { text: root.es ? "Desactivar PIN" : "Disable PIN"; clicked => { root.command("pin-disable", ""); } } }
-                        Muted { text: root.es ? "La autenticación biométrica aún no está disponible en Slint. La contraseña y el PIN siguen funcionando." : "Biometric authentication is not yet available in Slint. Password and PIN still work."; }
+                        Muted { text: root.es ? "La autenticación biométrica aún no está disponible todavía. La contraseña y el PIN siguen funcionando." : "Biometric authentication is not yet available yet. Password and PIN still work."; }
                         Rectangle { height: 7px; } Divider {} SectionTitle { text: root.es ? "Importar y exportar" : "Import & export"; }
                         HorizontalLayout { spacing: 7px; Button { text: root.es ? "Exportar cifrado" : "Export encrypted"; icon: @image-url("icons/download.svg"); clicked => { root.command("export", ""); } } Button { text: "CSV"; clicked => { root.command("import", "csv"); } } Button { text: "JSON"; clicked => { root.command("import", "json"); } } }
                         LineEdit { text <=> root.integration-password; input-type: password; placeholder-text: root.es ? "Contraseña de importación/sincronización" : "Import or sync password"; }
@@ -457,7 +463,6 @@ export component AppWindow inherits Window {
                         }
                     }
                     Divider {}
-                    Muted { text: root.es ? "Aplicación nativa · Rust + Slint · Sin navegador integrado" : "Native desktop app · Rust + Slint · No embedded browser"; }
                     Muted { text: root.es ? "Tus datos permanecen cifrados en tu dispositivo." : "Your vault remains encrypted on your device."; }
                     Button { text: root.es ? "Buscar actualizaciones" : "Check updates"; icon: @image-url("icons/refresh.svg"); enabled: !root.busy; clicked => { root.command("updates", ""); } }
                     Muted { text: root.update-text; }
@@ -465,8 +470,6 @@ export component AppWindow inherits Window {
                     Button { text: root.es ? "Errores, sugerencias y contacto" : "Bugs, suggestions & contact"; icon: @image-url("icons/message.svg"); clicked => { root.command("panel", "feedback"); } }
                     Button { text: "dadoestudio.com"; icon: @image-url("icons/globe.svg"); clicked => { root.command("website", ""); } }
                     Divider {}
-                    Muted { text: "Iconos / Icons: Lucide (ISC)"; }
-                    AboutSlint { height: 90px; }
                 } } }
                 if root.panel == "feedback": ScrollView { HorizontalLayout { alignment: center; padding: 28px; VerticalLayout { max-width: 620px; spacing: 12px; alignment: start;
                     HorizontalLayout { spacing: 10px; Button { text: root.es ? "Volver" : "Back"; icon: @image-url("icons/arrow-left.svg"); ghost: true; compact: true; clicked => { root.command("panel", "about"); } } Heading { text: root.es ? "Soporte y contacto" : "Support & contact"; } }
@@ -512,5 +515,6 @@ export component AppWindow inherits Window {
         kind <=> root.suite-kind; subject <=> root.suite-title; message <=> root.suite-message;
         email <=> root.suite-email; feedback-status: root.suite-feedback-status; sending: root.suite-sending;
         command(action) => { root.suite-command(action); }
+    }
     }
 }

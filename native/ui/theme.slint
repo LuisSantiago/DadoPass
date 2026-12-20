@@ -51,6 +51,8 @@ export component Divider inherits Rectangle {
     background: DadoTheme.line;
 }
 export component LineEdit inherits PlatformLineEdit {
+    in property <bool> focus-request;
+    changed focus-request => { if self.enabled { self.focus(); } }
     min-height: 39px;
     font-size: 13px;
 }
@@ -260,4 +262,74 @@ export component EntryIcon inherits Rectangle {
         y: (parent.height - self.height)/2;
         colorize: DadoTheme.accent;
     }
+}
+
+// A visible, rounded scroll rail, independent of the platform widget theme.
+// The list remains virtualized; only its scroll position is bound here.
+export component ScrollRail inherits Rectangle {
+    in property <length> content-size;
+    in property <length> viewport-size;
+    in-out property <length> position;
+    private property <length> overflow-size: max(0px, root.content-size - root.viewport-size);
+    private property <length> thumb-size: min(max(0px, root.height - 4px), max(28px, (root.height - 4px) * root.viewport-size / max(1px, root.content-size)));
+    private property <length> travel: max(1px, root.height - 4px - root.thumb-size);
+    width: 10px; border-radius: 5px;
+    background: root.overflow-size > 0px ? DadoTheme.hover : transparent;
+    if root.overflow-size > 0px: Rectangle {
+        width: area.pressed || area.has-hover ? 8px : 6px;
+        height: root.thumb-size;
+        x: (parent.width - self.width) / 2;
+        y: 2px + root.travel * clamp(-root.position / max(1px, root.overflow-size), 0, 1);
+        border-radius: 4px;
+        background: area.pressed ? DadoTheme.accent : area.has-hover ? DadoTheme.muted : DadoTheme.disabled;
+    }
+    area := TouchArea {
+        enabled: root.overflow-size > 0px;
+        private property <length> grab;
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+                self.grab = self.mouse-y - 2px - root.travel * clamp(-root.position / max(1px, root.overflow-size), 0, 1);
+                if self.grab < 0px || self.grab > root.thumb-size {
+                    self.grab = root.thumb-size / 2;
+                    root.position = -root.overflow-size * clamp((self.mouse-y - 2px - self.grab) / root.travel, 0, 1);
+                }
+            }
+        }
+        moved => {
+            if self.pressed { root.position = -root.overflow-size * clamp((self.mouse-y - 2px - self.grab) / root.travel, 0, 1); }
+        }
+        scroll-event(event) => {
+            root.position = clamp(root.position + event.delta-y, -root.overflow-size, 0px);
+            return accept;
+        }
+    }
+}
+
+export component FolderButton inherits Rectangle {
+    in property <string> text;
+    in property <string> count;
+    in property <bool> checked;
+    callback clicked();
+    height: 40px;
+    horizontal-stretch: 1;
+    accessible-role: button;
+    accessible-label: root.text + " " + root.count;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
+    Rectangle {
+        x: 1px; y: 2px; width: parent.width - 2px; height: parent.height - 4px;
+        border-width: root.checked || focus.has-focus ? 1px : 0px;
+        border-color: focus.has-focus ? DadoTheme.accent : DadoTheme.line;
+        border-radius: 8px;
+        background: root.checked ? DadoTheme.selected : area.has-hover ? DadoTheme.hover : transparent;
+        HorizontalLayout { padding: 6px; spacing: 7px;
+            Rectangle { width: 26px; height: 26px; border-radius: 6px; background: root.checked ? DadoTheme.action : DadoTheme.hover;
+                Image { source: root.checked ? @image-url("icons/folder-open.svg") : @image-url("icons/folder.svg"); width: 16px; height: 16px; colorize: root.checked ? white : DadoTheme.accent; }
+            }
+            Text { text: root.text; color: DadoTheme.text; font-size: 13px; font-weight: root.checked ? 600 : 500; vertical-alignment: center; overflow: elide; horizontal-stretch:1; min-width:0px; }
+            if !root.count.is-empty: Rectangle { width:25px; height:21px; border-radius:6px; background:root.checked ? DadoTheme.panel : DadoTheme.canvas; Text { text: root.count; color: DadoTheme.muted; font-size: 11px; vertical-alignment: center; horizontal-alignment:center; overflow:elide; } }
+        }
+    }
+    area := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    focus := FocusScope { width:0px; key-pressed(event) => { if event.text == Key.Return || event.text == Key.Space { root.clicked(); return accept; } return reject; } }
 }
