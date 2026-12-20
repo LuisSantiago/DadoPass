@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.1] - Native interface refinement
+
+- Restore DadoPass’s original light/dark palette and three-pane desktop layout.
+- Add rounded native controls, Lucide icons, accessible actions and keyboard focus; refine vault login, list rows, entry reading/editing, settings, About and support.
+- Retain the Slint software renderer and encrypted-vault backend; no browser engine or new runtime dependencies.
+- Add a headless software-rendering smoke test using only fictional data.
+
+
 ## [0.5.0] - Native Slint development preview
 
 - Replace the embedded webview with a Rust/Slint software-rendered desktop UI on the default build.

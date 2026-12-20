@@ -35,6 +35,12 @@ jobs:
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: native
+      - name: Read native package version
+        shell: bash
+        run: |
+          version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' native/Cargo.toml | head -n 1)"
+          test -n "$version"
+          echo "DADO_VERSION=$version" >> "$GITHUB_ENV"
       - name: Verify native dependency tree
         shell: bash
         run: |
@@ -52,7 +58,8 @@ jobs:
           New-Item -ItemType Directory -Force artifacts,stage | Out-Null
           Copy-Item native/target/${{ matrix.target }}/release/dadopass.exe stage/DadoPass.exe
           Copy-Item docs/native-portable.txt stage/portable.txt
-          Compress-Archive -Path stage/* -DestinationPath artifacts/DadoPass_0.5.0_native_x64_portable.zip
+          Copy-Item native/ui/icons/LICENSE stage/THIRD-PARTY-NOTICES.txt
+          Compress-Archive -Path stage/* -DestinationPath "artifacts/DadoPass_${env:DADO_VERSION}_native_x64_portable.zip"
       - name: Package unsigned Windows MSIX
         if: runner.os == 'Windows' && github.event_name != 'pull_request'
         shell: pwsh
@@ -73,12 +80,13 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          mkdir -p artifacts stage/DEBIAN stage/usr/bin stage/usr/share/applications stage/usr/share/icons/hicolor/512x512/apps
+          mkdir -p artifacts stage/DEBIAN stage/usr/bin stage/usr/share/applications stage/usr/share/icons/hicolor/512x512/apps stage/usr/share/doc/dadopass
           install -m755 native/target/${{ matrix.target }}/release/dadopass stage/usr/bin/dadopass
           install -m644 native/assets/icon.png stage/usr/share/icons/hicolor/512x512/apps/dadopass.png
-          cat > stage/DEBIAN/control <<'CONTROL'
+          install -m644 native/ui/icons/LICENSE stage/usr/share/doc/dadopass/THIRD-PARTY-NOTICES.txt
+          cat > stage/DEBIAN/control <<CONTROL
           Package: dadopass
-          Version: 0.5.0
+          Version: $DADO_VERSION
           Architecture: amd64
           Maintainer: Dado Estudio
           Depends: libc6, libgcc-s1, libfontconfig1, libxkbcommon0, libx11-6, libxcb1, libdbus-1-3
@@ -93,8 +101,8 @@ jobs:
           Categories=Utility;Security;
           Terminal=false
           DESKTOP
-          dpkg-deb --build --root-owner-group stage artifacts/DadoPass_0.5.0_native_amd64.deb
-          tar -czf artifacts/DadoPass_0.5.0_native_amd64.tar.gz -C stage/usr/bin dadopass
+          dpkg-deb --build --root-owner-group stage "artifacts/DadoPass_${DADO_VERSION}_native_amd64.deb"
+          tar -czf "artifacts/DadoPass_${DADO_VERSION}_native_amd64.tar.gz" -C "$PWD/stage/usr/bin" dadopass -C "$PWD/stage/usr/share/doc/dadopass" THIRD-PARTY-NOTICES.txt
       - name: Package macOS
         if: runner.os == 'macOS'
         shell: bash
@@ -106,7 +114,8 @@ jobs:
             sips -z "$((size*2))" "$((size*2))" native/assets/icon.png --out "icon.iconset/icon_${size}x${size}@2x.png" >/dev/null
           done
           iconutil -c icns icon.iconset -o stage/DadoPass.app/Contents/Resources/icon.icns
-          cat > stage/DadoPass.app/Contents/Info.plist <<'PLIST'
+          cp native/ui/icons/LICENSE stage/DadoPass.app/Contents/Resources/THIRD-PARTY-NOTICES.txt
+          cat > stage/DadoPass.app/Contents/Info.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
@@ -115,14 +124,14 @@ jobs:
           <key>CFBundleIdentifier</key><string>com.dado.pass</string>
           <key>CFBundleExecutable</key><string>DadoPass</string>
           <key>CFBundlePackageType</key><string>APPL</string>
-          <key>CFBundleShortVersionString</key><string>0.5.0</string>
-          <key>CFBundleVersion</key><string>0.5.0</string>
+          <key>CFBundleShortVersionString</key><string>$DADO_VERSION</string>
+          <key>CFBundleVersion</key><string>$DADO_VERSION</string>
           <key>CFBundleIconFile</key><string>icon</string>
           <key>NSHighResolutionCapable</key><true/>
           </dict></plist>
           PLIST
           codesign --force --sign - stage/DadoPass.app
-          hdiutil create -volname DadoPass -srcfolder stage -ov -format UDZO "artifacts/DadoPass_0.5.0_native_${{ matrix.target }}.dmg"
+          hdiutil create -volname DadoPass -srcfolder stage -ov -format UDZO "artifacts/DadoPass_${DADO_VERSION}_native_${{ matrix.target }}.dmg"
       - uses: actions/upload-artifact@v4
         with:
           name: DadoPass-native-${{ matrix.target }}
