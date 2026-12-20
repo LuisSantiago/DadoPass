@@ -1,3 +1,4 @@
+import { SuiteOverlay } from "suite.slint";
 import { ComboBox, ListView, ScrollView, SpinBox, Palette, AboutSlint } from "std-widgets.slint";
 import { DadoTheme, Heading, Muted, FieldLabel, SectionTitle, Divider, Button, SideButton, LineEdit, TextEdit, CheckBox, ValueText, EntryIcon } from "theme.slint";
 
@@ -32,7 +33,7 @@ export component AppWindow inherits Window {
     in-out property <bool> fatal;
     in-out property <bool> pin-mode;
     in-out property <int> pin-remaining;
-    in-out property <string> version: "0.5.1";
+    in-out property <string> version: "0.5.2";
     in-out property <string> status;
     in-out property <string> auth-password;
     in-out property <string> auth-confirm;
@@ -99,6 +100,21 @@ export component AppWindow inherits Window {
     in-out property <string> feedback-message;
     in-out property <string> confirm-text;
     in-out property <bool> confirm-open;
+    in-out property <bool> suite-welcome;
+    in-out property <bool> suite-open;
+    in-out property <bool> suite-show-welcome: true;
+    in-out property <bool> suite-auto: true;
+    in-out property <bool> suite-checking;
+    in-out property <string> suite-update;
+    in-out property <string> suite-url;
+    in-out property <string> suite-notes;
+    in-out property <string> suite-kind: "bugs";
+    in-out property <string> suite-title;
+    in-out property <string> suite-message;
+    in-out property <string> suite-email;
+    in-out property <string> suite-feedback-status;
+    in-out property <bool> suite-sending;
+    callback suite-command(string);
     callback command(string, string);
     pure function kind-label(kind: string) -> string {
         if kind == "login" { return root.es ? "Acceso" : "Login"; }
@@ -159,7 +175,7 @@ export component AppWindow inherits Window {
                         HorizontalLayout { spacing: 5px;
                             Button { ghost: true; compact: true; text: root.es ? "English" : "Español"; icon: @image-url("icons/globe.svg"); clicked => { root.command("language", ""); } }
                             Button { ghost: true; compact: true; text: root.dark ? (root.es ? "Claro" : "Light") : (root.es ? "Oscuro" : "Dark"); icon: root.dark ? @image-url("icons/sun.svg") : @image-url("icons/moon.svg"); clicked => { root.command("theme", ""); } }
-                            Button { ghost: true; compact: true; text: root.es ? "Información" : "About"; icon: @image-url("icons/info.svg"); clicked => { root.command("locked-about", ""); } }
+                            Button { ghost: true; compact: true; text: !root.suite-url.is-empty ? (root.es ? "Actualizar" : "Update") : (root.es ? "Información" : "About"); icon: @image-url("icons/info.svg"); clicked => { root.suite-command("open"); } }
                         }
                     }
                 }
@@ -222,7 +238,7 @@ export component AppWindow inherits Window {
                     Divider {}
                     SideButton { compact: root.height < 670px; text: root.width <= 1000px ? (root.es ? "Auditoría" : "Audit") : (root.es ? "Auditoría de seguridad" : "Security audit"); icon: @image-url("icons/shield.svg"); checked: root.panel == "audit"; clicked => { root.command("audit", ""); } }
                     SideButton { compact: root.height < 670px; text: root.es ? "Configuración" : "Settings"; icon: @image-url("icons/settings.svg"); checked: root.panel == "settings"; clicked => { root.command("panel", "settings"); } }
-                    SideButton { compact: root.height < 670px; text: root.width <= 1000px ? (root.es ? "Soporte" : "Support") : (root.es ? "Información y soporte" : "About & support"); icon: @image-url("icons/info.svg"); checked: root.panel == "about" || root.panel == "feedback"; clicked => { root.command("panel", "about"); } }
+                    SideButton { compact: root.height < 670px; text: !root.suite-url.is-empty ? (root.es ? "Actualizar" : "Update") : (root.width <= 1000px ? (root.es ? "Soporte" : "Support") : (root.es ? "Información y soporte" : "About & support")); icon: @image-url("icons/info.svg"); checked: root.panel == "about" || root.panel == "feedback"; clicked => { root.suite-command("open"); } }
                     Muted { text: "v" + root.version; font-size: 11px; }
                 }
                 Rectangle { x: parent.width - 1px; width: 1px; background: DadoTheme.line; }
@@ -487,5 +503,14 @@ export component AppWindow inherits Window {
                 }
             }
         }
+    }
+    if root.suite-welcome || root.suite-open: SuiteOverlay {
+        app-name: "DadoPass"; app-logo: @image-url("../../app-icon.svg"); version: root.version;
+        es: root.es; welcome: root.suite-welcome; show-welcome <=> root.suite-show-welcome;
+        auto-check <=> root.suite-auto; checking: root.suite-checking; update-text: root.suite-update;
+        update-url: root.suite-url; release-notes: root.suite-notes;
+        kind <=> root.suite-kind; subject <=> root.suite-title; message <=> root.suite-message;
+        email <=> root.suite-email; feedback-status: root.suite-feedback-status; sending: root.suite-sending;
+        command(action) => { root.suite-command(action); }
     }
 }

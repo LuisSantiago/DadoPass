@@ -16,7 +16,7 @@ A local-first desktop password manager for Windows, macOS and Linux.</p>
   <a href="https://github.com/sponsors/LuisSantiago"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-Sponsor-087D50?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
 </p>
 
-## Native Slint development preview (0.5.1)
+## Native Slint development preview (0.5.2)
 
 The `main` branch now builds DadoPass as a native Rust/Slint desktop app, using the software renderer and no embedded web browser. The native interface uses the original DadoPass palette, familiar vault navigation, rounded native controls and Lucide icons. [Native build artifacts](https://github.com/LuisSantiago/DadoPass/actions/workflows/build.yml) target Windows x64, Linux x64 and macOS Intel/Apple Silicon. These are experimental builds for testing with dummy data. The existing published downloads below remain available.
 

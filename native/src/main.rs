@@ -14,6 +14,7 @@ mod quick_pin;
 #[path = "../../src-tauri/src/suite.rs"]
 mod suite;
 mod ui;
+mod suite_native;
 #[path = "../../src-tauri/src/vault.rs"]
 mod vault;
 use core::{code, schedule_clipboard_clear, write_sensitive_clipboard, Store};

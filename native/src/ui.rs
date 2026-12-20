@@ -1247,6 +1247,7 @@ pub(crate) fn run() -> Result<(), Box<dyn std::error::Error>> {
     ui.set_tray_available(tray.is_some());
     apply_prefs(&ui, &state.borrow(), host.state::<core::Store>());
     refresh_profiles(&ui, &mut state.borrow_mut(), host.state::<core::Store>())?;
+    crate::suite_native::attach(&ui, rt.clone(), host.state::<core::Store>().root.clone(), "DadoPass", 3);
     let hotkey = HotKey::new(
         Some(
             (if cfg!(target_os = "macos") {

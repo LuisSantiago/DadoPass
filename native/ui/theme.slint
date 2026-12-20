@@ -3,21 +3,22 @@ import { LineEdit as PlatformLineEdit, TextEdit as PlatformTextEdit } from "std-
 
 export global DadoTheme {
     in property <bool> dark: true;
-    out property <color> canvas: self.dark ? #101713 : #f5f7f6;
-    out property <color> panel: self.dark ? #18211c : #ffffff;
-    out property <color> text: self.dark ? #e5eee8 : #17251e;
-    out property <color> muted: self.dark ? #9aafa0 : #66766d;
-    out property <color> line: self.dark ? #2c3b31 : #dce5df;
-    out property <color> accent: self.dark ? #49c582 : #16834d;
-    out property <color> action: self.dark ? #16834d : #16834d;
-    out property <color> action-hover: #117342;
-    out property <color> action-pressed: #0e6438;
-    out property <color> selected: self.dark ? #254633 : #e0f3e7;
-    out property <color> hover: self.dark ? #213329 : #ecf4ee;
-    out property <color> pressed: self.dark ? #2d5140 : #d2eadb;
+    in property <string> product: "pass";
+    out property <color> canvas: self.product == "notes" ? (self.dark ? #101620 : #f4f6fa) : self.product == "database" ? (self.dark ? #1b1412 : #faf6f4) : (self.dark ? #101713 : #f5f7f6);
+    out property <color> panel: self.product == "notes" ? (self.dark ? #17212e : #ffffff) : self.product == "database" ? (self.dark ? #241c19 : #ffffff) : (self.dark ? #18211c : #ffffff);
+    out property <color> text: self.product == "notes" ? (self.dark ? #e7edf7 : #17243a) : self.product == "database" ? (self.dark ? #f7e9e3 : #29201c) : (self.dark ? #e5eee8 : #17251e);
+    out property <color> muted: self.product == "notes" ? (self.dark ? #9cacc2 : #657489) : self.product == "database" ? (self.dark ? #bfa9a0 : #77665e) : (self.dark ? #9aafa0 : #66766d);
+    out property <color> line: self.product == "notes" ? (self.dark ? #2b3a51 : #dae2ee) : self.product == "database" ? (self.dark ? #45322c : #e9dcd5) : (self.dark ? #2c3b31 : #dce5df);
+    out property <color> accent: self.product == "notes" ? (self.dark ? #80afff : #2563eb) : self.product == "database" ? (self.dark ? #ff9c79 : #c6381b) : (self.dark ? #49c582 : #16834d);
+    out property <color> action: self.product == "notes" ? (self.dark ? #2563eb : #2563eb) : self.product == "database" ? (self.dark ? #c6381b : #c6381b) : (self.dark ? #16834d : #16834d);
+    out property <color> action-hover: self.product == "notes" ? #1d4ed8 : self.product == "database" ? #ad2f17 : #117342;
+    out property <color> action-pressed: self.product == "notes" ? #1e40af : self.product == "database" ? #8e2815 : #0e6438;
+    out property <color> selected: self.product == "notes" ? (self.dark ? #233e66 : #e1eaff) : self.product == "database" ? (self.dark ? #573027 : #ffe6dd) : (self.dark ? #254633 : #e0f3e7);
+    out property <color> hover: self.product == "notes" ? (self.dark ? #213049 : #edf3ff) : self.product == "database" ? (self.dark ? #3a2a25 : #fff1eb) : (self.dark ? #213329 : #ecf4ee);
+    out property <color> pressed: self.product == "notes" ? (self.dark ? #2c496f : #d3e2ff) : self.product == "database" ? (self.dark ? #62372c : #ffd8c9) : (self.dark ? #2d5140 : #d2eadb);
     out property <color> danger: self.dark ? #ffc0bc : #b52e28;
     out property <color> danger-bg: self.dark ? #402728 : #fff0ef;
-    out property <color> disabled: self.dark ? #627368 : #9aa8a0;
+    out property <color> disabled: self.product == "notes" ? (self.dark ? #64758c : #a0aabb) : self.product == "database" ? (self.dark ? #806d66 : #b4a49d) : (self.dark ? #627368 : #9aa8a0);
 }
 
 export component Heading inherits Text {

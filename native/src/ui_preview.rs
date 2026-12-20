@@ -81,5 +81,8 @@ fn renders_native_screens() {
     render(&window, "09-about-light", 1180, 760);
     ui.set_panel("feedback".into());
     render(&window, "10-feedback-light", 1180, 760);
+    ui.set_suite_welcome(true);
+    ui.set_suite_update("No hay paquetes nativos compatibles en el catálogo.".into());
+    render(&window, "11-welcome", 1180, 760);
     ui.hide().unwrap();
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2] Native development preview
+
+- Unified native Dado visual language, welcome, update catalogue and support.
+- Existing native vault, security functions and format remain unchanged. Shared welcome, updates and feedback added.
+- Windows x64 ZIP and configurable unsigned MSIX, Linux x64 DEB and tar.gz, macOS Intel and Apple Silicon DMG.
+- No embedded browser in the native build; legacy workflow remains separate.
+
 ## [0.5.1] - Native interface refinement
 
 - Restore DadoPass’s original light/dark palette and three-pane desktop layout.
