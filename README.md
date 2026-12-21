@@ -16,7 +16,7 @@ A local-first desktop password manager for Windows, macOS and Linux.</p>
   <a href="https://github.com/sponsors/LuisSantiago"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-Sponsor-087D50?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
 </p>
 
-## Native Slint development preview (0.5.3)
+## Native Slint release candidate (0.6.0)
 
 The `main` branch now builds DadoPass as a native Rust/Slint desktop app, using the software renderer and no embedded web browser. The native interface uses the original DadoPass palette, familiar vault navigation, rounded native controls and Lucide icons. [Native build artifacts](https://github.com/LuisSantiago/DadoPass/actions/workflows/build.yml) target Windows x64, Linux x64 and macOS Intel/Apple Silicon. These are experimental builds for testing with dummy data. The existing published downloads below remain available.
 
@@ -77,7 +77,7 @@ Keep logins, secure notes, cards, identities and API keys in separate folders or
 
 ## Local browser and suite integration
 
-The 0.4.2 preview supports an opt-in [Chromium companion](browser-extension/README.md). Install the unpacked extension, pair it in desktop Settings, visit a matching HTTPS login page, and select the entry to fill. The bridge listens on a random loopback port, requires an ephemeral pairing secret tied to the extension ID, and is revoked when the vault locks. No vault upload, browser-wide content scripts, or automatic form submission. The 0.4.2 desktop build adds a two-step **Review login on this page** flow in version 0.2.0 of the companion: review the page and username, then confirm **Save to DadoPass**. The app creates an entry in the local vault without overwriting existing credentials. Saving requires DadoPass 0.4.2 or newer and companion version 0.2.0 or newer; earlier desktop versions are fill-only.
+DadoPass 0.6.0 includes a four-pane vault with folder and tag navigation. Open **Browser** to connect [Companion 0.3.0](browser-extension/README.md). Copy the extension ID into the app, generate the temporary code, then paste it back in the extension. HTTPS save prompts are opt-in per site and ask before reading credentials. The site may still reject a login after saving. Unsupported forms can be reviewed manually. Locking ends the connection.
 
 For **DadoDatabase**, create a Database entry with a compatible SQL connection URL (or Engine, Host, Port and Database fields), username and password. Click **Copy for DadoDatabase** and paste the URL into that application's existing Import connection URL field. This copies a credential-bearing URL to the expiring clipboard; it does not transmit credentials in URLs or command-line arguments between processes.
 

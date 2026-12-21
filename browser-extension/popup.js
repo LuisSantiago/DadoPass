@@ -1,19 +1,15 @@
+import {bridge} from './bridge.js';
 import {parsePairing,webOrigin,loginForm} from './core.js';
 const $=id=>document.getElementById(id);
 const tr=key=>chrome.i18n.getMessage(key)||key;
 const message=key=>{$('message').textContent=key?tr(key):''};
 for(const el of document.querySelectorAll('[data-msg]'))el.textContent=tr(el.dataset.msg);
 $('extensionId').value=chrome.runtime.id;
+let currentSite=null;
 let pair=null,busy=false,pending=null,pendingTimer;
 function paired(value){$('pairing').hidden=value;$('vault').hidden=!value;$('state').textContent=tr(value?'paired':'unpaired')}
 function lockUI(value){busy=value;for(const b of document.querySelectorAll('button'))b.disabled=value}
-async function request(action,origin='',fields={}){
- if(!pair)throw Error('not_connected');
- let r;
- try{r=await fetch('http://127.0.0.1:'+pair.port+'/v1/request',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+pair.token,'X-Dado-Extension':chrome.runtime.id},body:JSON.stringify({action,origin,...fields}),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(3500)})}catch{throw Error('not_connected')}
- if(!r.ok)throw Error(r.status===423?'locked':r.status===409?'login_exists':r.status===413||(r.status===400&&action==='save')?'invalid_login':r.status===500?'save_failed':'not_connected');
- return await r.json();
-}
+const request=(...args)=>bridge(pair,...args);
 async function activeTab(){
  const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
  return {id:tab?.id,origin:webOrigin(tab?.url||'')};
@@ -38,12 +34,16 @@ async function script(mode,site,documentId,values=[]){
 }
 async function refresh(){
  if(busy||!pair)return;
- clearPending();lockUI(true);message('');$('rows').replaceChildren();$('capture').hidden=true;
+ clearPending();currentSite=null;$('alerts').hidden=true;lockUI(true);message('');$('rows').replaceChildren();$('capture').hidden=true;
  try{
   const status=await request('status');
   const site=await activeTab();$('site').textContent=site.origin||'';
   if(!site.origin||site.id===undefined){message('https_only');return}
   $('capture').hidden=status.save_login!==true;
+  if(status.save_login===true){
+   currentSite=site;
+   await updateAlerts(site);
+  }
   const {items}=await request('list',site.origin);
   if(!Array.isArray(items)||!items.length){message('no_matches');return}
   for(const item of items){
@@ -53,7 +53,12 @@ async function refresh(){
    const detail=document.createElement('span');detail.textContent=String(item.username||'');
    b.append(title,detail);b.addEventListener('click',()=>void fill(item.id,site));$('rows').append(b);
   }
- }catch(e){message(pageErrors.has(e.message)?e.message:'not_connected')}finally{lockUI(false)}
+ }catch(e){
+  if(['locked','not_connected'].includes(e.message)){
+   pair=null;paired(false);await chrome.storage.session.remove('pairing');
+  }
+  message(pageErrors.has(e.message)?e.message:'not_connected');
+ }finally{lockUI(false)}
 }
 async function fill(id,site){
  if(busy||!site.origin||site.id===undefined)return;clearPending();lockUI(true);message('');
@@ -109,7 +114,7 @@ $('copyId').addEventListener('click',async()=>{try{await navigator.clipboard.wri
 $('pair').addEventListener('click',async()=>{
  if(busy)return;const parsed=parsePairing($('pairCode').value);$('pairCode').value='';if(!parsed){message('invalid_code');return}
  lockUI(true);pair=parsed;try{
-  await request('status');await chrome.storage.session.set({pairing:pair});paired(true);
+  const status=await request('status');if(!status.paired)throw Error();await chrome.storage.session.set({pairing:pair});paired(true);
  }catch{pair=null;message('not_connected')}finally{lockUI(false)}
  if(pair)void refresh();
 });
@@ -120,3 +125,33 @@ $('reload').addEventListener('click',()=>void refresh());
   if(saved&&Number.isInteger(saved.port)&&typeof saved.token==='string')pair=parsePairing(saved.port+':'+saved.token);
  }catch{}paired(!!pair);if(pair)void refresh();
 })();
+
+function pattern(site){return 'https://'+new URL(site.origin).hostname+'/*'}
+async function updateAlerts(site){
+ const enabled=await chrome.permissions.contains({origins:[pattern(site)]});
+ $('alerts').hidden=false;
+ $('toggleAlerts').textContent=tr(enabled?'disable_alerts':'enable_alerts');
+ $('toggleAlerts').setAttribute('aria-pressed',String(enabled));
+}
+$('toggleAlerts').addEventListener('click',async()=>{
+ const site=currentSite;
+ if(!site||busy||!pair)return;
+ const origins=[pattern(site)];
+ const disable=$('toggleAlerts').getAttribute('aria-pressed')==='true';
+ lockUI(true);
+ try{
+  if(disable){
+   await chrome.permissions.remove({origins});
+   await chrome.runtime.sendMessage({type:'sync'});
+  }else{
+   if(!await chrome.permissions.request({origins})){message('denied');return}
+   const result=await chrome.runtime.sendMessage({type:'sync'});
+   if(!result?.ok)throw Error();
+   const tab=await activeTab();
+   if(tab.id!==site.id||tab.origin!==site.origin)throw Error();
+   await chrome.scripting.executeScript({target:{tabId:site.id,frameIds:[0]},files:['form.js','prompt.js']});
+  }
+  message(disable?'alerts_off':'alerts_on');
+ }catch{message('reload_site')}finally{await updateAlerts(site);lockUI(false)}
+});
+$('pairCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('pair').click()});

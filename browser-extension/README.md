@@ -13,17 +13,19 @@ reviewed and tested on real browsers.
    release tag.
 2. Open the browser's extension management page, enable Developer mode and
    choose **Load unpacked**. Select the extracted folder containing manifest.json.
-3. Open the DadoPass extension popup and copy its extension ID. In the unlocked
-   desktop app choose Settings → Browser autofill. Paste the ID and start
-   pairing. Copy the pairing code and paste it into the extension. DadoPass
-   automatically clears a copied code when its clipboard lease expires.
-4. Visit an HTTPS login page, open the popup and click a matching entry. Check
-   what was filled before submitting the form yourself.
-5. To save an unsaved login, enter it on that page, then click **Review login on
-   this page** in the popup. Review the exact site and username and confirm **Save
-   to DadoPass** within 30 seconds. The password stays masked and existing logins
-   are not overwritten. If you need to update an existing login, edit it in the
-   desktop app. The extension does not capture credentials when you submit a form.
+3. Click **Copy ID** in the extension. In DadoPass 0.6.0 open **Browser**,
+   paste the ID and choose **Generate and copy code**. Paste the temporary code
+   into the popup and click **Connect**. If the clipboard expires, copy it again.
+4. On an HTTPS site, choose **Enable prompts on this site** and accept the
+   browser permission for that host. Submit a login or sign-up form and check
+   the exact origin in the confirmation. Cancel skips saving without cancelling
+   your submission. The prompt runs before the website accepts the credentials.
+   A badge indicates success (OK) or an error (!). Hover for details.
+5. You can also review a login manually in the popup without enabling prompts.
+   Check the address and username, then confirm within 30 seconds. To fill a
+   login click its entry. Existing logins are never overwritten.
+6. Disable prompts from the popup on the same host, or remove site access
+   from the browser. Refresh open tabs after changing browser permissions.
 
 Pairing is revoked at vault lock, profile switch, password change, disconnect,
 app exit or after four hours. The popup's token is held in browser session
@@ -46,13 +48,14 @@ It never exports the vault, unlocks it, lists unrelated domains, or exposes TOTP
 seeds, attachments or notes. No remote server, telemetry, content scripts on
 every site, or automatic form submission.
 
-The extension uses activeTab and runs a one-shot script in the top frame only
-after the user clicks a login or explicitly starts a save. Saving and filling are
-bound to the actual tab and Chrome document ID. A change to the credentials
-between review and saving cancels the operation. The extension rejects ambiguous
-fields, new-password fields, missing forms, cross-origin actions, unsafe submit
-button overrides and GET forms. Some complex,
-iframe-based and single-page sign-in flows may require manual copying.
+Manual actions use activeTab and check the origin and document again at
+confirmation. Optional top-frame prompts run only on authorized HTTPS hosts.
+The isolated script checks form structure before showing a confirmation on a
+user-initiated submit. It reads values only after approval. No keystroke logging,
+automatic submission or background synchronization of passwords. Same-origin
+POST forms with one password, or two matching new-password fields, are supported.
+Password changes, ambiguous fields, GET, cross-origin submissions, child frames
+and scripted logins without a submit event may require manual entry.
 A website can read credentials entered into its own form; check the origin
 before filling. Pair only the extension you have reviewed and installed from
 this repository. Do not treat loopback HTTP as protection from malware or a
