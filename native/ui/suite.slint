@@ -13,8 +13,8 @@ export component SuiteOverlay inherits Rectangle {
     private property <bool> form;
     private property <int> tip-index: 0;
     private property <[string]> tips: root.es ?
-        ["Usa el generador para crear una contraseña distinta para cada cuenta.", "Busca en tu bóveda con Ctrl+F o ⌘+F.", "Bloquea la bóveda cuando te alejes del equipo."] :
-        ["Use the generator to create a different password for every account.", "Search your vault with Ctrl+F or ⌘+F.", "Lock your vault when stepping away from your computer."];
+        ["Abre Navegador para vincular la extensión y activar los avisos de guardado por sitio.", "Busca en tu bóveda con Ctrl+F o ⌘+F.", "Bloquea la bóveda cuando te alejes del equipo."] :
+        ["Open Browser to pair your extension and enable save prompts per site.", "Search your vault with Ctrl+F or ⌘+F.", "Lock your vault when stepping away from your computer."];
     private property <bool> compact: root.height < 670px;
     background: DadoTheme.canvas;
     TouchArea {}
@@ -66,7 +66,7 @@ export component SuiteOverlay inherits Rectangle {
                         if !root.form: CheckBox { min-height:root.compact ? 24px : 28px; text: root.es ? "Mostrar esta bienvenida al iniciar" : "Show this welcome screen at startup"; checked <=> root.show-welcome; toggled => { root.command("preferences"); } }
                         if !root.form: HorizontalLayout { spacing: 8px;
                             Button { text: root.es ? "Invítame a un café" : "Buy me a coffee"; icon: @image-url("icons/coffee.svg"); clicked => { root.command("coffee"); } }
-                            if root.welcome: Button { text: root.es ? "Continuar" : "Continue"; primary: true; icon: @image-url("icons/check.svg"); clicked => { root.command("close"); } }
+                            if root.welcome: Button { text: root.es ? "Abrir DadoPass" : "Open DadoPass"; primary: true; icon: @image-url("icons/check.svg"); clicked => { root.command("close"); } }
                         }
                         if !root.welcome && !root.form: HorizontalLayout { spacing: 8px;
                             Button { text: root.es ? "Web" : "Website"; icon: @image-url("icons/globe.svg"); clicked => { root.command("website"); } }
