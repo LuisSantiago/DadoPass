@@ -19,7 +19,11 @@ use zeroize::Zeroizing;
 
 const LIFETIME:Duration=Duration::from_secs(4*60*60);
 #[derive(Default)]
-pub struct BrowserBridge(Mutex<Option<Arc<Pair>>>);
+pub struct BrowserBridge(Mutex<Option<Arc<Pair>>>, AtomicBool);
+#[cfg(feature = "native")]
+pub fn take_saved(app: &AppHandle) -> bool {
+    app.state::<BrowserBridge>().1.swap(false, Ordering::AcqRel)
+}
 struct Pair {
     app:AppHandle,
     id:String,
@@ -120,7 +124,10 @@ async fn endpoint(State(p):State<Arc<Pair>>,headers:HeaderMap,Json(req):Json<Req
             store.save(s,next)
         });
         let (status,result)=match saved{
-            Ok(())=>(StatusCode::CREATED,serde_json::json!({"saved":true})),
+            Ok(())=>{
+                p.app.state::<BrowserBridge>().1.store(true, Ordering::Release);
+                (StatusCode::CREATED,serde_json::json!({"saved":true}))
+            },
             Err(e)=>{
                 let (status,error)=match e.as_str(){
                     "locked"=>(StatusCode::LOCKED,"locked"),

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0] Release candidate
+
+- Separate actions, folders and tags, entries and details. Compact windows share the organizer and list area.
+- Updated welcome, unlock and support screens. Browser pairing now has a dedicated guided panel.
+- Companion 0.3.0 supports opt-in HTTPS login and registration prompts. New entries refresh automatically in the native vault.
+- Chromium tests use synthetic credentials and a disposable local bridge.
+
 ## [0.5.3] Native development preview
 
 - Consistent welcome and support screen with donation, update check and product-specific tip.

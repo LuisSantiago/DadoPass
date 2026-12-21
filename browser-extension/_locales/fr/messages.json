@@ -9,16 +9,16 @@
     "message": "Associer à DadoPass"
   },
   "instructions": {
-    "message": "Copiez cet ID dans DadoPass → Paramètres → Remplissage dans le navigateur. Lancez l’association et collez le code ici."
+    "message": "Déverrouillez votre coffre dans l’application."
   },
   "extensionId": {
-    "message": "ID de l’extension"
+    "message": "1. Copiez l’identifiant de l’extension"
   },
   "copy": {
     "message": "Copier"
   },
   "pairCode": {
-    "message": "Code d’association"
+    "message": "3. Collez le code temporaire"
   },
   "connect": {
     "message": "Connecter"
@@ -63,7 +63,7 @@
     "message": "L’onglet a changé. Réessayez sur la page de connexion."
   },
   "no_form": {
-    "message": "Aucun champ de mot de passe unique et visible."
+    "message": "Aucun formulaire compatible."
   },
   "unsafe_form": {
     "message": "Formulaire risqué ou ambigu. Aucun mot de passe saisi."
@@ -112,5 +112,35 @@
   },
   "login_saved": {
     "message": "Nouvel identifiant enregistré dans votre coffre DadoPass déverrouillé."
+  },
+  "desktop_step": {
+    "message": "2. Dans DadoPass, ouvrez Browser, collez l’identifiant et générez le code."
+  },
+  "enable_alerts": {
+    "message": "Activer les rappels sur ce site"
+  },
+  "disable_alerts": {
+    "message": "Désactiver les rappels sur ce site"
+  },
+  "alerts_on": {
+    "message": "Rappels activés."
+  },
+  "alerts_off": {
+    "message": "Rappels désactivés."
+  },
+  "scope": {
+    "message": "DadoPass vous demandera confirmation lors de la connexion ou de l’inscription."
+  },
+  "denied": {
+    "message": "Accès refusé. L’enregistrement manuel reste disponible."
+  },
+  "reload_site": {
+    "message": "Actualisez le site et vérifiez les autorisations."
+  },
+  "ask_save": {
+    "message": "Enregistrer cet accès dans DadoPass ?"
+  },
+  "before_submit": {
+    "message": "Le site n’a pas encore confirmé la connexion. Annuler ignore uniquement l’enregistrement."
   }
 }

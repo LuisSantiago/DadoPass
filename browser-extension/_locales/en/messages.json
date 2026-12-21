@@ -9,16 +9,16 @@
     "message": "Pair with DadoPass"
   },
   "instructions": {
-    "message": "Copy this extension ID into DadoPass → Settings → Browser autofill. Start pairing, then paste the code here."
+    "message": "Unlock your vault in the desktop app."
   },
   "extensionId": {
-    "message": "Extension ID"
+    "message": "1. Copy your extension ID"
   },
   "copy": {
-    "message": "Copy"
+    "message": "Copy ID"
   },
   "pairCode": {
-    "message": "Pairing code"
+    "message": "3. Paste your temporary code"
   },
   "connect": {
     "message": "Connect"
@@ -63,7 +63,7 @@
     "message": "The tab changed. Try again on the login page."
   },
   "no_form": {
-    "message": "No single visible sign-in password field."
+    "message": "No supported form found."
   },
   "unsafe_form": {
     "message": "The form is ambiguous or has an unsafe destination. No action was taken on the password."
@@ -112,5 +112,35 @@
   },
   "login_saved": {
     "message": "New login saved to your unlocked DadoPass vault."
+  },
+  "desktop_step": {
+    "message": "2. Open Browser in DadoPass, paste the ID and click Generate and copy code."
+  },
+  "enable_alerts": {
+    "message": "Enable prompts on this site"
+  },
+  "disable_alerts": {
+    "message": "Disable prompts on this site"
+  },
+  "alerts_on": {
+    "message": "Save prompts enabled on this site."
+  },
+  "alerts_off": {
+    "message": "Save prompts disabled."
+  },
+  "scope": {
+    "message": "DadoPass will ask to save when you submit a supported login or sign-up form."
+  },
+  "denied": {
+    "message": "Permission declined. Manual saving is still available."
+  },
+  "reload_site": {
+    "message": "Reload the page and check the permission."
+  },
+  "ask_save": {
+    "message": "Save this login to DadoPass?"
+  },
+  "before_submit": {
+    "message": "This saves before the site confirms sign-in. Cancel skips saving only."
   }
 }

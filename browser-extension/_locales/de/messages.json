@@ -9,16 +9,16 @@
     "message": "Mit DadoPass koppeln"
   },
   "instructions": {
-    "message": "Kopiere diese ID in DadoPass → Einstellungen → Browser-Autofill. Starte die Kopplung und füge den Code hier ein."
+    "message": "Entsperre deinen Tresor in der Desktop-App."
   },
   "extensionId": {
-    "message": "Erweiterungs-ID"
+    "message": "1. Erweiterungs-ID kopieren"
   },
   "copy": {
-    "message": "Kopieren"
+    "message": "ID kopieren"
   },
   "pairCode": {
-    "message": "Kopplungscode"
+    "message": "3. Temporären Code einfügen"
   },
   "connect": {
     "message": "Verbinden"
@@ -63,7 +63,7 @@
     "message": "Tab gewechselt. Versuche es auf der Anmeldeseite erneut."
   },
   "no_form": {
-    "message": "Kein einzelnes sichtbares Passwortfeld."
+    "message": "Kein unterstütztes Formular gefunden."
   },
   "unsafe_form": {
     "message": "Unsicheres oder mehrdeutiges Formular. Kein Passwort ausgefüllt."
@@ -112,5 +112,35 @@
   },
   "login_saved": {
     "message": "Neue Anmeldung im entsperrten DadoPass-Tresor gespeichert."
+  },
+  "desktop_step": {
+    "message": "2. Öffne Browser in DadoPass, füge die ID ein und erstelle und kopiere den Code."
+  },
+  "enable_alerts": {
+    "message": "Auf dieser Website nachfragen"
+  },
+  "disable_alerts": {
+    "message": "Auf dieser Website nicht mehr fragen"
+  },
+  "alerts_on": {
+    "message": "Speicherhinweise aktiviert."
+  },
+  "alerts_off": {
+    "message": "Speicherhinweise deaktiviert."
+  },
+  "scope": {
+    "message": "DadoPass fragt beim Absenden unterstützter Anmelde- und Registrierungsformulare nach."
+  },
+  "denied": {
+    "message": "Keine Berechtigung. Manuelles Speichern ist möglich."
+  },
+  "reload_site": {
+    "message": "Seite neu laden und Berechtigung prüfen."
+  },
+  "ask_save": {
+    "message": "Diesen Zugang in DadoPass speichern?"
+  },
+  "before_submit": {
+    "message": "Der Zugang wird vor der Bestätigung durch die Website gespeichert. Abbrechen überspringt nur das Speichern."
   }
 }

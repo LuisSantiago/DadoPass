@@ -9,16 +9,16 @@
     "message": "Vincular ao DadoPass"
   },
   "instructions": {
-    "message": "Copie este ID para DadoPass → Configurações → Preenchimento no navegador. Inicie a ligação e cole o código aqui."
+    "message": "Desbloqueie o cofre no aplicativo."
   },
   "extensionId": {
-    "message": "ID da extensão"
+    "message": "1. Copie o ID da extensão"
   },
   "copy": {
-    "message": "Copiar"
+    "message": "Copiar ID"
   },
   "pairCode": {
-    "message": "Código de ligação"
+    "message": "3. Cole o código temporário"
   },
   "connect": {
     "message": "Conectar"
@@ -63,7 +63,7 @@
     "message": "A aba mudou. Tente na página de acesso."
   },
   "no_form": {
-    "message": "Nenhum campo de senha único e visível."
+    "message": "Nenhum formulário compatível."
   },
   "unsafe_form": {
     "message": "Formulário inseguro ou ambíguo. Senha não preenchida."
@@ -112,5 +112,35 @@
   },
   "login_saved": {
     "message": "Novo acesso guardado no cofre DadoPass desbloqueado."
+  },
+  "desktop_step": {
+    "message": "2. Abra Browser no DadoPass, cole o ID e gere o código."
+  },
+  "enable_alerts": {
+    "message": "Ativar avisos neste site"
+  },
+  "disable_alerts": {
+    "message": "Desativar avisos neste site"
+  },
+  "alerts_on": {
+    "message": "Avisos ativados."
+  },
+  "alerts_off": {
+    "message": "Avisos desativados."
+  },
+  "scope": {
+    "message": "O DadoPass pedirá confirmação ao enviar formulários de acesso ou cadastro compatíveis."
+  },
+  "denied": {
+    "message": "Permissão negada. Ainda é possível salvar manualmente."
+  },
+  "reload_site": {
+    "message": "Recarregue o site e verifique a permissão."
+  },
+  "ask_save": {
+    "message": "Salvar este acesso no DadoPass?"
+  },
+  "before_submit": {
+    "message": "O site ainda não confirmou o acesso. Cancelar ignora apenas o salvamento."
   }
 }

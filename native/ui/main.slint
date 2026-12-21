@@ -20,11 +20,17 @@ export component DadoTray inherits SystemTrayIcon {
 }
 
 export component AppWindow inherits Window {
+    in-out property <[string]> tag-options;
+    private property <bool> creating-profile;
+    private property <bool> switch-organizer;
+    private property <bool> wide-layout: root.width >= 1100px;
+    private property <bool> show-organizer: root.wide-layout != root.switch-organizer;
+    changed wide-layout => { root.switch-organizer=false; }
     title: "DadoPass";
     icon: @image-url("../../app-icon.svg");
     preferred-width: 1180px; preferred-height: 760px; min-width: 880px; min-height: 580px;
     background: DadoTheme.canvas;
-    default-font-size: 14px;
+    default-font-size: 13px;
     in-out property <bool> dark: true;
     in-out property <bool> es: true;
     in-out property <bool> unlocked;
@@ -146,30 +152,33 @@ export component AppWindow inherits Window {
             alignment: center;
             HorizontalLayout { alignment: center;
                 Rectangle {
-                    width: 424px;
+                    width: min(500px,root.width - 56px);
                     min-height: login-layout.min-height;
                     border-color: DadoTheme.line;
                     border-width: 1px;
                     border-radius: 20px;
                     background: DadoTheme.panel;
                     login-layout := VerticalLayout {
-                        padding: 30px;
-                        spacing: 12px;
+                        padding: root.height<670px ? 16px : 26px;
+                        spacing: root.height<670px ? 6px : 11px;
                         HorizontalLayout {
                             spacing: 11px;
                             Image { source: @image-url("../../app-icon.svg"); width: 47px; height: 47px; }
                             VerticalLayout { alignment: center; spacing: 2px;
                                 Heading { text: "DadoPass"; font-size: 25px; }
-                                Muted { text: root.es ? "Caja fuerte local cifrada" : "Local encrypted vault"; }
+                                Muted { text:"Dado Estudio  ·  v" + root.version; }
                             }
                         }
                         Rectangle { height: 7px; }
                         Heading { text: root.exists ? (root.es ? "Desbloquear caja fuerte" : "Unlock vault") : (root.es ? "Crear caja fuerte" : "Create vault"); font-size: 19px; }
-                        FieldLabel { text: root.es ? "Caja fuerte" : "Vault"; }
+                        HorizontalLayout {spacing:8px;
+                            FieldLabel { text:root.es ? "Caja fuerte" : "Vault"; horizontal-stretch:1; }
+                            Button { text:root.creating-profile ? (root.es ? "Cancelar" : "Cancel") : (root.es ? "Nueva caja" : "New vault"); compact:true; ghost:true; enabled:!root.busy&&!root.fatal; clicked=>{root.creating-profile=!root.creating-profile;root.new-profile-name="";} }
+                        }
                         ComboBox { min-height: 38px; model: root.profiles; current-index <=> root.profile-index; enabled: !root.busy && !root.fatal; selected => { root.command("profile", ""); } }
-                        HorizontalLayout { spacing: 6px;
+                        if root.creating-profile: HorizontalLayout { spacing: 6px;
                             LineEdit { text <=> root.new-profile-name; placeholder-text: root.es ? "Nombre de nueva caja" : "New vault name"; enabled: !root.busy; }
-                            Button { text: root.es ? "Crear" : "Create"; icon: @image-url("icons/plus.svg"); enabled: !root.busy && !root.fatal && !root.new-profile-name.is-empty; clicked => { root.command("new-profile", ""); } }
+                            Button { text: root.es ? "Crear" : "Create"; icon: @image-url("icons/plus.svg"); enabled: !root.busy && !root.fatal && !root.new-profile-name.is-empty; clicked => { root.command("new-profile", ""); if root.new-profile-name.is-empty {root.creating-profile=false;} } }
                         }
                         FieldLabel { text: root.pin-mode ? "PIN" : (root.es ? "Contraseña maestra" : "Master password"); }
                         LineEdit { text <=> root.auth-password; input-type: password; placeholder-text: root.pin-mode ? "PIN" : (root.es ? "Contraseña maestra" : "Master password"); enabled: !root.busy && !root.fatal; accepted => { root.command("authenticate", ""); } }
@@ -186,7 +195,7 @@ export component AppWindow inherits Window {
                     }
                 }
             }
-            Muted { text: "DadoPass v" + root.version; horizontal-alignment: center; }
+            Muted { text:root.es ? "Caja fuerte local cifrada" : "Local encrypted vault"; horizontal-alignment:center; }
         }
     }
 
@@ -217,40 +226,58 @@ export component AppWindow inherits Window {
             spacing: 0px;
             vertical-stretch: 1;
             if root.unlocked: Rectangle {
-                width: root.width <= 1000px ? 194px : 220px;
+                width: root.width < 1270px ? 170px : 190px;
                 background: DadoTheme.panel;
                 VerticalLayout {
-                    padding: root.height < 670px ? 10px : 14px;
+                    padding: 10px;
                     spacing: root.height < 670px ? 3px : 5px;
-                    Button { text: root.es ? "Nuevo elemento" : "New item"; icon: @image-url("icons/plus.svg"); primary: true; min-height: root.height < 670px ? 38px : 43px; horizontal-stretch: 1; enabled: !root.busy; clicked => { root.command("new", ""); } }
+                    Button { text: root.es ? "Nueva clave" : "New item"; icon: @image-url("icons/plus.svg"); primary: true; min-height: root.height < 670px ? 38px : 43px; horizontal-stretch: 1; enabled: !root.busy; clicked => { root.command("new", ""); } }
                     Rectangle { height: root.height < 670px ? 3px : 10px; }
                     FieldLabel { text: root.es ? "Caja fuerte" : "Vault"; }
-                    SideButton { compact: root.height < 670px; text: root.width <= 1000px ? (root.es ? "Todos" : "All items") : (root.es ? "Todos los elementos" : "All items"); icon: @image-url("icons/all.svg"); checked: root.view == "all" && root.panel == "vault"; clicked => { root.command("view", "all"); } }
+                    SideButton { compact: root.height < 670px; text: root.width <= 1260px ? (root.es ? "Todos" : "All items") : (root.es ? "Todos los elementos" : "All items"); icon: @image-url("icons/all.svg"); checked: root.view == "all" && root.panel == "vault"; clicked => { if !root.wide-layout { root.switch-organizer=false; } root.command("view", "all"); } }
                     SideButton { compact: root.height < 670px; text: root.es ? "Favoritos" : "Favorites"; icon: @image-url("icons/star.svg"); checked: root.view == "favorites" && root.panel == "vault"; clicked => { root.command("view", "favorites"); } }
                     SideButton { compact: root.height < 670px; text: root.es ? "Papelera" : "Trash"; icon: @image-url("icons/trash.svg"); checked: root.view == "trash" && root.panel == "vault"; clicked => { root.command("view", "trash"); } }
                     Rectangle { height: root.height < 670px ? 3px : 10px; }
-                    HorizontalLayout { FieldLabel { text: root.es ? "Carpetas" : "Folders"; } Muted { text: "" + root.folders.length; horizontal-alignment: right; } }
-                    if root.folders.length == 0: Muted { text: root.es ? "Sin carpetas" : "No folders"; font-size: 11px; }
-                    HorizontalLayout { spacing: 4px; vertical-stretch: 1; scroll-list-0 := ListView { vertical-scrollbar-policy: always-off; horizontal-scrollbar-policy: always-off; min-height: 46px; vertical-stretch: 1;
-                        for folder[i] in root.folders: FolderButton { width:scroll-list-0.visible-width; text: folder; count: i < root.folder-counts.length ? root.folder-counts[i] : ""; checked: root.view == "f:" + folder && root.panel == "vault"; clicked => { root.command("view", "f:" + folder); } }
-                    } ScrollRail { content-size: scroll-list-0.content-height; viewport-size: scroll-list-0.visible-height; position <=> scroll-list-0.content-y; } }
-                    LineEdit { min-height: root.height < 670px ? 32px : 39px; text <=> root.folder-name; placeholder-text: root.es ? "Nombre de carpeta" : "Folder name"; enabled: !root.busy; }
-                    HorizontalLayout { spacing: 5px;
-                        Button { text: root.es ? "Añadir" : "Add"; icon: @image-url("icons/folder-plus.svg"); compact: true; enabled: !root.folder-name.is-empty; clicked => { root.command("folder-add", ""); } }
-                        Button { text: root.es ? "Renombrar" : "Rename"; compact: true; enabled: root.view.starts-with("f:") && !root.folder-name.is-empty; clicked => { root.command("folder-rename", ""); } }
-                    }
-                    if root.view.starts-with("f:"): Button { text: root.es ? "Eliminar carpeta" : "Delete folder"; icon: @image-url("icons/trash.svg"); danger: true; ghost: true; compact: true; clicked => { root.command("folder-delete", ""); } }
+                    if root.panel == "vault": Button { text:root.es ? "Organizar" : "Folders & tags"; compact:true; checked:root.show-organizer; clicked => { root.switch-organizer = !root.switch-organizer; } }
+                    Rectangle { vertical-stretch:1; }
                     Rectangle { height: root.height < 670px ? 3px : 8px; }
                     Divider {}
-                    SideButton { compact: root.height < 670px; text: root.width <= 1000px ? (root.es ? "Auditoría" : "Audit") : (root.es ? "Auditoría de seguridad" : "Security audit"); icon: @image-url("icons/shield.svg"); checked: root.panel == "audit"; clicked => { root.command("audit", ""); } }
-                    SideButton { compact: root.height < 670px; text: root.es ? "Configuración" : "Settings"; icon: @image-url("icons/settings.svg"); checked: root.panel == "settings"; clicked => { root.command("panel", "settings"); } }
-                    SideButton { compact: root.height < 670px; text: !root.suite-url.is-empty ? (root.es ? "Actualizar" : "Update") : (root.width <= 1000px ? (root.es ? "Soporte" : "Support") : (root.es ? "Información y soporte" : "About & support")); icon: @image-url("icons/info.svg"); checked: root.panel == "about" || root.panel == "feedback"; clicked => { root.suite-command("open"); } }
+                    SideButton { compact: root.height < 670px; text: root.width <= 1260px ? (root.es ? "Auditoría" : "Audit") : (root.es ? "Auditoría" : "Audit"); icon: @image-url("icons/shield.svg"); checked: root.panel == "audit"; clicked => { root.command("audit", ""); } }
+                    SideButton {compact:true;text:root.es ? "Navegador" : "Browser";icon:@image-url("icons/globe.svg");checked:root.panel=="browser"; clicked=>{root.command("panel","browser");}}
+                    SideButton { compact: root.height < 670px; text: root.es ? "Ajustes" : "Settings"; icon: @image-url("icons/settings.svg"); checked: root.panel == "settings"; clicked => { root.command("panel", "settings"); } }
+                    SideButton { compact: root.height < 670px; text: !root.suite-url.is-empty ? (root.es ? "Actualizar" : "Update") : (root.width <= 1260px ? (root.es ? "Información" : "About") : (root.es ? "Información" : "About")); icon: @image-url("icons/info.svg"); checked: root.panel == "about" || root.panel == "feedback"; clicked => { root.suite-command("open"); } }
                     Muted { text: "v" + root.version; font-size: 11px; }
                 }
                 Rectangle { x: parent.width - 1px; width: 1px; background: DadoTheme.line; }
             }
-            if root.panel == "vault": Rectangle {
-                width: root.width <= 1000px ? 250px : 304px;
+            if root.panel == "vault" && root.show-organizer: Rectangle {
+                width:root.wide-layout ? (root.width<1270px ? 190px : 207px) : 222px;
+                background:DadoTheme.panel;
+                VerticalLayout { padding:10px; spacing:6px;
+                    HorizontalLayout { FieldLabel { text: root.es ? "Carpetas" : "Folders"; } Muted { text: "" + root.folders.length; horizontal-alignment: right; } }
+                    if root.folders.length == 0: Muted { text: root.es ? "Sin carpetas" : "No folders"; font-size: 11px; }
+                    HorizontalLayout { spacing: 4px; vertical-stretch: 1; scroll-list-0 := ListView { vertical-scrollbar-policy: always-off; horizontal-scrollbar-policy: always-off; min-height: 46px; vertical-stretch: 1;
+                        for folder[i] in root.folders: FolderButton { width:scroll-list-0.visible-width; text: folder; count: i < root.folder-counts.length ? root.folder-counts[i] : ""; checked: root.view == "f:" + folder && root.panel == "vault"; clicked => { if !root.wide-layout { root.switch-organizer=false; } root.command("view", "f:" + folder); } }
+                    } ScrollRail { content-size: scroll-list-0.content-height; viewport-size: scroll-list-0.visible-height; position <=> scroll-list-0.content-y; } }
+                    LineEdit { min-height: root.height < 670px ? 32px : 39px; text <=> root.folder-name; placeholder-text: root.es ? "Carpeta" : "Folder"; enabled: !root.busy; }
+                    VerticalLayout { spacing: 4px;
+                        Button { text: root.es ? "Añadir" : "Add"; icon: @image-url("icons/folder-plus.svg"); compact: true; enabled: !root.folder-name.is-empty; clicked => { root.command("folder-add", ""); } }
+                        Button { text: root.es ? "Renombrar" : "Rename"; compact: true; enabled: root.view.starts-with("f:") && !root.folder-name.is-empty; clicked => { root.command("folder-rename", ""); } }
+                    }
+                    if root.view.starts-with("f:"): Button { text: root.es ? "Eliminar carpeta" : "Delete folder"; icon: @image-url("icons/trash.svg"); danger: true; ghost: true; compact: true; clicked => { root.command("folder-delete", ""); } }
+                    Divider {}
+                    FieldLabel { text:root.es ? "Etiquetas" : "Tags"; }
+                    if root.tag-options.length==0: Muted { text:root.es ? "Añade etiquetas al editar." : "Add tags while editing."; }
+                    ListView { vertical-stretch:1; min-height:46px;
+                        for tag in root.tag-options: SideButton { compact:true; text:"# " + tag; checked:root.view=="t:"+tag;
+                            clicked => { if !root.wide-layout { root.switch-organizer=false; } root.command("view","t:"+tag); }
+                        }
+                    }
+                }
+                Rectangle { x:parent.width - 1px; width:1px; background:DadoTheme.line; }
+            }
+            if root.panel == "vault" && (root.wide-layout || !root.show-organizer): Rectangle {
+                width:root.width<1270px ? 264px : 292px;
                 background: DadoTheme.canvas;
                 VerticalLayout {
                     padding: 11px;
@@ -259,7 +286,7 @@ export component AppWindow inherits Window {
                         padding-left: 3px; padding-right: 3px;
                         Heading { text: root.view == "favorites" ? (root.es ? "Favoritos" : "Favorites") : root.view == "trash" ? (root.es ? "Papelera" : "Trash") : (root.es ? "Entradas" : "Entries"); font-size: 18px; overflow: elide; }
                         Rectangle { horizontal-stretch: 1; }
-                        Button { text: root.es ? "Selección" : "Select"; icon: @image-url("icons/check-square.svg"); compact: true; ghost: true; checked: root.multi; checkable: true; clicked => { root.multi = !root.multi; root.command("multi", ""); } }
+                        Button { text:root.width<1270px ? "" : (root.es ? "Selección" : "Select"); accessible-label:root.es ? "Selección" : "Select"; icon: @image-url("icons/check-square.svg"); compact: true; ghost: true; checked: root.multi; checkable: true; clicked => { root.multi = !root.multi; root.command("multi", ""); } }
                     }
                     if root.multi: HorizontalLayout {
                         spacing: 5px;
@@ -278,7 +305,7 @@ export component AppWindow inherits Window {
                     }
                     if root.rows.length > 0: HorizontalLayout { spacing: 4px; vertical-stretch: 1; scroll-list-1 := ListView { vertical-scrollbar-policy: always-off; horizontal-scrollbar-policy: always-off; vertical-stretch: 1;
                         for row[i] in root.rows: Rectangle {
-                            height: 66px;
+                            height: 58px;
                             private property <bool> active: root.selected-id == row.id || row.marked;
                             Rectangle {
                                 x: 1px; y: 2px; width: parent.width - 3px; height: parent.height - 4px;
@@ -288,10 +315,10 @@ export component AppWindow inherits Window {
                                 border-color: row-focus.has-focus ? DadoTheme.accent : DadoTheme.line;
                                 if parent.active: Rectangle { x: 0px; width: 3px; y: 8px; height: parent.height - 16px; border-radius: 2px; background: DadoTheme.accent; }
                                 HorizontalLayout {
-                                    padding: 10px; spacing: 10px;
-                                    EntryIcon { kind: row.kind; }
+                                    padding: 8px; spacing: 7px;
+                                    EntryIcon { kind: row.kind; width:30px; height:30px; }
                                     VerticalLayout { spacing: 3px; alignment: center;
-                                        Text { text: row.title; font-size: 14px; font-weight: 600; color: DadoTheme.text; overflow: elide; }
+                                        Text { text: row.title; font-size: 13px; font-weight: 600; color: DadoTheme.text; overflow: elide; }
                                         Text { text: row.subtitle; color: DadoTheme.muted; font-size: 12px; overflow: elide; }
                                     }
                                     if row.favorite || row.marked: Image { source: row.marked ? @image-url("icons/check.svg") : @image-url("icons/star.svg"); colorize: DadoTheme.accent; width: 16px; height: 16px; }
@@ -324,27 +351,27 @@ export component AppWindow inherits Window {
                     HorizontalLayout { alignment: center;
                         EntryIcon { width: 72px; height: 72px; }
                     }
-                    Heading { text: root.es ? "Selecciona una entrada" : "Select an entry"; horizontal-alignment: center; font-size: 22px; }
+                    Heading { text: root.es ? "Selecciona una entrada" : "Select an entry"; horizontal-alignment: center; font-size: 19px; }
                     Muted { text: root.es ? "Elige un elemento de la lista o crea uno nuevo." : "Choose an item from the list or create a new one."; horizontal-alignment: center; }
                     HorizontalLayout { alignment: center;
-                        Button { primary: true; icon: @image-url("icons/plus.svg"); text: root.es ? "Nuevo elemento" : "New item"; clicked => { root.command("new", ""); } }
+                        Button { primary: true; icon: @image-url("icons/plus.svg"); text: root.es ? "Nueva clave" : "New item"; clicked => { root.command("new", ""); } }
                     }
                 }
                 if root.panel == "vault" && (!root.selected-id.is-empty || root.editing): ScrollView {
                     VerticalLayout {
-                        padding: root.width <= 1000px ? 18px : 28px; spacing: 12px; alignment: start;
+                        padding: root.width <= 1260px ? 18px : 28px; spacing: 12px; alignment: start;
                         HorizontalLayout { spacing: 9px;
                             EntryIcon { kind: root.item-kind; width: 44px; height: 44px; }
                             VerticalLayout { horizontal-stretch: 1; alignment: center; spacing: 2px;
-                                Heading { text: root.editing ? (root.es ? "Editar entrada" : "Edit entry") : root.item-title; overflow: elide; font-size: 22px; }
+                                Heading { text: root.editing ? (root.es ? "Editar entrada" : "Edit entry") : root.item-title; overflow: elide; font-size: 19px; }
                                 Muted { text: root.editing ? (root.es ? "Datos del elemento" : "Entry details") : root.kind-label(root.item-kind); }
                             }
-                            if root.width > 1000px && !root.editing && !root.selected-deleted: Button { compact: true; text: root.es ? "Favorito" : "Favorite"; icon: @image-url("icons/star.svg"); checked: root.selected-favorite; checkable: true; clicked => { root.command("favorite", ""); } }
-                            if root.width > 1000px && !root.editing && !root.selected-deleted: Button { compact: true; text: root.es ? "Editar" : "Edit"; icon: @image-url("icons/edit.svg"); clicked => { root.command("edit", ""); } }
-                            if root.width > 1000px && root.editing: Button { text: root.es ? "Guardar" : "Save"; icon: @image-url("icons/check.svg"); primary: true; enabled: !root.busy && !root.item-title.is-empty; clicked => { root.command("save", ""); } }
-                            if root.width > 1000px && root.editing: Button { text: root.es ? "Cancelar" : "Cancel"; icon: @image-url("icons/close.svg"); clicked => { root.command("cancel", ""); } }
+                            if root.width > 1260px && !root.editing && !root.selected-deleted: Button { compact: true; text: root.es ? "Favorito" : "Favorite"; icon: @image-url("icons/star.svg"); checked: root.selected-favorite; checkable: true; clicked => { root.command("favorite", ""); } }
+                            if root.width > 1260px && !root.editing && !root.selected-deleted: Button { compact: true; text: root.es ? "Editar" : "Edit"; icon: @image-url("icons/edit.svg"); clicked => { root.command("edit", ""); } }
+                            if root.width > 1260px && root.editing: Button { text: root.es ? "Guardar" : "Save"; icon: @image-url("icons/check.svg"); primary: true; enabled: !root.busy && !root.item-title.is-empty; clicked => { root.command("save", ""); } }
+                            if root.width > 1260px && root.editing: Button { text: root.es ? "Cancelar" : "Cancel"; icon: @image-url("icons/close.svg"); clicked => { root.command("cancel", ""); } }
                         }
-                        if root.width <= 1000px: HorizontalLayout { spacing: 7px; alignment: end;
+                        if root.width <= 1260px: HorizontalLayout { spacing: 7px; alignment: end;
                             if !root.editing && !root.selected-deleted: Button { compact: true; text: root.es ? "Favorito" : "Favorite"; icon: @image-url("icons/star.svg"); checked: root.selected-favorite; checkable: true; clicked => { root.command("favorite", ""); } }
                             if !root.editing && !root.selected-deleted: Button { compact: true; text: root.es ? "Editar" : "Edit"; icon: @image-url("icons/edit.svg"); clicked => { root.command("edit", ""); } }
                             if root.editing: Button { text: root.es ? "Guardar" : "Save"; icon: @image-url("icons/check.svg"); primary: true; enabled: !root.busy && !root.item-title.is-empty; clicked => { root.command("save", ""); } }
@@ -413,10 +440,29 @@ export component AppWindow inherits Window {
                         }
                     }
                 }
+                if root.panel=="browser": ScrollView {
+                    HorizontalLayout {alignment:center; padding:24px;
+                        VerticalLayout {max-width:570px; spacing:13px; alignment:start;
+                            Heading {text:root.es ? "Conectar el navegador" : "Connect your browser";}
+                            Muted {text:root.es ? "Chrome, Edge y Chromium · Conexión local de hasta 4 horas. Se cierra al bloquear la caja fuerte." : "Chrome, Edge and Chromium · Local connection for up to 4 hours. Locking your vault ends the session.";}
+                            Divider {}
+                            FieldLabel {text:root.es ? "1. Abre la extensión y pulsa Copiar ID" : "1. Open the extension and click Copy ID";}
+                            Muted {text:root.es ? "Si aún no la tienes, descomprime el ZIP de la extensión y elige Cargar descomprimida en el modo de desarrollador del navegador." : "To install, extract the extension ZIP and choose Load unpacked in your browser’s extension developer mode.";}
+                            LineEdit {text <=> root.extension-id; enabled:!root.browser-active;placeholder-text:root.es ? "Pega aquí el ID de 32 letras" : "Paste the 32-letter extension ID";}
+                            if root.lock-on-blur: Muted {text:root.es ? "En Ajustes, desactiva el bloqueo al perder el foco y guarda antes de vincular." : "Turn off lock on focus loss in Settings and save before pairing.";}
+                            FieldLabel {text:root.es ? "2. Genera el código temporal" : "2. Generate a temporary code";}
+                            Button {primary:true; enabled:!root.busy&&!root.lock-on-blur&&!root.extension-id.is-empty; text:root.browser-active ? (root.es ? "Volver a copiar código" : "Copy code again") : (root.es ? "Generar y copiar código" : "Generate and copy code");icon:@image-url("icons/copy.svg");clicked=>{root.command(root.browser-active ? "browser-copy" : "browser-enable","");}}
+                            FieldLabel {text:root.es ? "3. Pega el código en la extensión y pulsa Conectar" : "3. Paste the code in the extension and click Connect";}
+                            Muted {text:root.es ? "En cada web HTTPS puedes activar el aviso para guardar accesos. Confirma la dirección antes de aceptar." : "Enable save prompts on each HTTPS site. Check the address before accepting.";}
+                            if root.browser-active: Button {text:root.es ? "Cerrar conexión local" : "Close local connection"; danger:true; clicked=>{root.command("browser-disable","");}}
+                            Button {text:root.es ? "Volver a la caja fuerte" : "Back to vault";clicked=>{root.command("panel","vault");}}
+                        }
+                    }
+                }
                 if root.panel == "settings": ScrollView {
                     HorizontalLayout { alignment: center; padding: 24px;
                     VerticalLayout { max-width: 720px; spacing: 12px; alignment: start;
-                        Heading { text: root.es ? "Configuración" : "Settings"; }
+                        Heading { text: root.es ? "Ajustes" : "Settings"; }
                         HorizontalLayout { spacing: 7px; Button { text: root.dark ? (root.es ? "Tema claro" : "Light theme") : (root.es ? "Tema oscuro" : "Dark theme"); clicked => { root.command("theme", ""); } } Button { text: root.es ? "English" : "Español"; clicked => { root.command("language", ""); } } }
                         Rectangle { height: 7px; } Divider {} SectionTitle { text: root.es ? "Seguridad" : "Security"; }
                         HorizontalLayout { spacing: 12px; FieldLabel { horizontal-stretch: 1; text: root.es ? "Bloqueo automático (segundos)" : "Auto-lock (seconds)"; } SpinBox { width: 130px; value <=> root.idle-seconds; minimum: 60; maximum: 3600; } }
@@ -441,15 +487,12 @@ export component AppWindow inherits Window {
                         Rectangle { height: 7px; } Divider {} SectionTitle { text: root.es ? "Copias de seguridad" : "Backups"; }
                         for backup in root.backup-list: Muted { text: backup; }
                         HorizontalLayout { spacing: 7px; Button { text: root.es ? "Actualizar lista" : "Refresh list"; clicked => { root.command("backups", ""); } } Button { text: root.es ? "Borrar copias" : "Delete backups"; clicked => { root.command("backups-clear", ""); } } }
-                        Rectangle { height: 7px; } Divider {} SectionTitle { text: root.es ? "Integración con Chrome" : "Chrome integration"; }
-                        Muted { text: root.es ? "Vinculación local, voluntaria, solo para orígenes HTTPS. Se desactiva al bloquear." : "Opt-in local pairing for HTTPS origins only. Disabled when locked."; }
-                        LineEdit { text <=> root.extension-id; placeholder-text: root.es ? "ID de extensión de Chrome" : "Chrome extension ID"; }
-                        HorizontalLayout { spacing: 7px; Button { text: root.browser-active ? (root.es ? "Vinculado" : "Paired") : (root.es ? "Vincular" : "Pair"); enabled: !root.browser-active; clicked => { root.command("browser-enable", ""); } } Button { text: root.es ? "Copiar vinculación" : "Copy pairing"; enabled: root.browser-active; clicked => { root.command("browser-copy", ""); } } Button { text: root.es ? "Desvincular" : "Unpair"; enabled: root.browser-active; clicked => { root.command("browser-disable", ""); } } }
+                        Button {text:root.es ? "Conectar navegador" : "Connect browser"; icon:@image-url("icons/globe.svg");clicked=>{root.command("panel","browser");}}
                     }
                     }
                 }
                 if root.panel == "audit": VerticalLayout { padding: 24px; spacing: 12px;
-                    Heading { text: root.es ? "Auditoría de seguridad" : "Security audit"; }
+                    Heading { text: root.es ? "Auditoría" : "Audit"; }
                     Muted { text: root.audit-text; }
                     Button { text: root.es ? "Actualizar" : "Refresh"; icon: @image-url("icons/refresh.svg"); clicked => { root.command("audit", ""); } }
                     ListView { for row in root.audit-rows: Button { text: row.title + " · " + row.subtitle; clicked => { root.command("audit-open", row.id); } } }

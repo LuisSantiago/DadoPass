@@ -9,16 +9,16 @@
     "message": "Vincular con DadoPass"
   },
   "instructions": {
-    "message": "Copia este ID en DadoPass → Ajustes → Autocompletar en navegador. Inicia la vinculación y pega aquí el código."
+    "message": "Desbloquea la caja fuerte en la aplicación de escritorio."
   },
   "extensionId": {
-    "message": "ID de extensión"
+    "message": "1. Copia el ID de esta extensión"
   },
   "copy": {
-    "message": "Copiar"
+    "message": "Copiar ID"
   },
   "pairCode": {
-    "message": "Código de vinculación"
+    "message": "3. Pega el código temporal"
   },
   "connect": {
     "message": "Conectar"
@@ -63,7 +63,7 @@
     "message": "La pestaña ha cambiado. Inténtalo en la página de acceso."
   },
   "no_form": {
-    "message": "No hay un único campo de contraseña visible."
+    "message": "No se ha encontrado un formulario compatible."
   },
   "unsafe_form": {
     "message": "El formulario es ambiguo o el destino no es seguro. No se ha usado la contraseña."
@@ -112,5 +112,35 @@
   },
   "login_saved": {
     "message": "Nuevo acceso guardado en tu bóveda de DadoPass."
+  },
+  "desktop_step": {
+    "message": "2. En DadoPass abre Navegador, pega el ID y pulsa Generar y copiar código."
+  },
+  "enable_alerts": {
+    "message": "Activar avisos en este sitio"
+  },
+  "disable_alerts": {
+    "message": "Desactivar avisos en este sitio"
+  },
+  "alerts_on": {
+    "message": "Avisos activos en este sitio."
+  },
+  "alerts_off": {
+    "message": "Avisos desactivados."
+  },
+  "scope": {
+    "message": "Al enviar un acceso o registro compatible, DadoPass te preguntará si quieres guardarlo."
+  },
+  "denied": {
+    "message": "Sin permiso. Puedes seguir guardando manualmente."
+  },
+  "reload_site": {
+    "message": "Recarga la página y comprueba el permiso."
+  },
+  "ask_save": {
+    "message": "¿Quieres guardar este acceso en DadoPass?"
+  },
+  "before_submit": {
+    "message": "Se guardará antes de que la web confirme el acceso. Cancelar solo descarta el guardado."
   }
 }

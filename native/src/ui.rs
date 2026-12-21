@@ -212,6 +212,8 @@ fn filtered<'a>(ui: &AppWindow, s: &'a State) -> Vec<&'a Summary> {
                 false
             } else if view == "favorites" {
                 e.favorite
+            } else if let Some(tag) = view.strip_prefix("t:") {
+                e.tags.split([',',';']).any(|v| v.trim()==tag)
             } else if let Some(folder) = view.strip_prefix("f:") {
                 e.folder == folder || e.folder.starts_with(&format!("{folder}/"))
             } else {
@@ -276,6 +278,10 @@ fn refresh(ui: &AppWindow, s: &mut State, store: &core::Store) -> R<()> {
     s.entries = entries;
     s.folders = folders;
     s.folders.sort();
+    let tags = s.entries.iter().filter(|e| !e.deleted)
+        .flat_map(|e| e.tags.split([',',';'])).map(str::trim).filter(|t| !t.is_empty())
+        .map(str::to_owned).collect::<std::collections::BTreeSet<_>>();
+    ui.set_tag_options(strings(tags));
     ui.set_folders(strings(s.folders.clone()));
     let mut counts = HashMap::<&str, usize>::new();
     for entry in &s.entries {
@@ -332,6 +338,7 @@ fn clear_ui(ui: &AppWindow, s: &mut State, store: &core::Store) {
     ui.set_view("all".into());
     ui.set_query("".into());
     ui.set_rows(model(Vec::new()));
+    ui.set_tag_options(model(Vec::new()));
     ui.set_folders(model(Vec::new()));
     ui.set_folder_counts(model(Vec::new()));
     ui.set_audit_rows(model(Vec::new()));
@@ -1071,9 +1078,11 @@ fn dispatch(
             }
             rt.block_on(browser::enable_browser(
                 host.clone(),
-                ui.get_extension_id().into(),
+                ui.get_extension_id().trim().to_owned(),
             ))?;
             ui.set_browser_active(true);
+            browser::copy_browser_pairing(host.clone())?;
+            msg(ui, "Código copiado. Pégalo en la extensión.", "Code copied. Paste it in the extension.");
         }
         "browser-copy" => {
             browser::copy_browser_pairing(host.clone())?;
@@ -1461,6 +1470,11 @@ pub(crate) fn run() -> Result<(), Box<dyn std::error::Error>> {
                             }
                         }
                         ui.set_browser_active(browser::browser_status(host.clone()));
+                        if !ui.get_editing() && browser::take_saved(&host) {
+                            if refresh(&ui, &mut state.borrow_mut(), store).is_ok() {
+                                msg(&ui, "Acceso guardado desde el navegador", "Login saved from browser");
+                            }
+                        }
                     }
                     while let Ok(event) = GlobalHotKeyEvent::receiver().try_recv() {
                         if event.id == hotkey_id && event.state == HotKeyState::Pressed {

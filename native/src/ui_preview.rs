@@ -110,6 +110,7 @@ fn renders_native_screens() {
             marked: false,
         },
     ])));
+    ui.set_tag_options(ModelRc::new(VecModel::from(vec![SharedString::from("correo"),SharedString::from("personal")])));
     ui.set_page_text("1–5 / 5".into());
     render(&window, "03-vault-empty-dark", 1180, 760);
     // The global-in-window shortcut must focus the search field, not just toggle state.
@@ -153,8 +154,14 @@ fn renders_native_screens() {
     ui.set_editing(false);
     ui.set_panel("settings".into());
     render(&window, "08-settings-light", 1180, 760);
-    ui.set_panel("about".into());
+    ui.set_panel("browser".into());
+    render(&window, "browser-setup", 880, 580);
+    ui.set_browser_active(true);
+    render(&window, "browser-ready", 1180, 760);
+    ui.set_panel("vault".into());
+    ui.set_suite_open(true);
     render(&window, "09-about-light", 1180, 760);
+    ui.set_suite_open(false);
     ui.set_panel("feedback".into());
     render(&window, "10-feedback-light", 1180, 760);
     ui.set_suite_welcome(true);
