@@ -21,6 +21,7 @@ export component DadoTray inherits SystemTrayIcon {
 
 export component AppWindow inherits Window {
     in-out property <[string]> tag-options;
+    private property <bool> creating-profile;
     private property <bool> switch-organizer;
     private property <bool> wide-layout: root.width >= 1100px;
     private property <bool> show-organizer: root.wide-layout != root.switch-organizer;
@@ -170,11 +171,14 @@ export component AppWindow inherits Window {
                         }
                         Rectangle { height: 7px; }
                         Heading { text: root.exists ? (root.es ? "Desbloquear caja fuerte" : "Unlock vault") : (root.es ? "Crear caja fuerte" : "Create vault"); font-size: 19px; }
-                        FieldLabel { text: root.es ? "Caja fuerte" : "Vault"; }
+                        HorizontalLayout {spacing:8px;
+                            FieldLabel { text:root.es ? "Caja fuerte" : "Vault"; horizontal-stretch:1; }
+                            Button { text:root.creating-profile ? (root.es ? "Cancelar" : "Cancel") : (root.es ? "Nueva caja" : "New vault"); compact:true; ghost:true; enabled:!root.busy&&!root.fatal; clicked=>{root.creating-profile=!root.creating-profile;root.new-profile-name="";} }
+                        }
                         ComboBox { min-height: 38px; model: root.profiles; current-index <=> root.profile-index; enabled: !root.busy && !root.fatal; selected => { root.command("profile", ""); } }
-                        HorizontalLayout { spacing: 6px;
+                        if root.creating-profile: HorizontalLayout { spacing: 6px;
                             LineEdit { text <=> root.new-profile-name; placeholder-text: root.es ? "Nombre de nueva caja" : "New vault name"; enabled: !root.busy; }
-                            Button { text: root.es ? "Crear" : "Create"; icon: @image-url("icons/plus.svg"); enabled: !root.busy && !root.fatal && !root.new-profile-name.is-empty; clicked => { root.command("new-profile", ""); } }
+                            Button { text: root.es ? "Crear" : "Create"; icon: @image-url("icons/plus.svg"); enabled: !root.busy && !root.fatal && !root.new-profile-name.is-empty; clicked => { root.command("new-profile", ""); if root.new-profile-name.is-empty {root.creating-profile=false;} } }
                         }
                         FieldLabel { text: root.pin-mode ? "PIN" : (root.es ? "Contraseña maestra" : "Master password"); }
                         LineEdit { text <=> root.auth-password; input-type: password; placeholder-text: root.pin-mode ? "PIN" : (root.es ? "Contraseña maestra" : "Master password"); enabled: !root.busy && !root.fatal; accepted => { root.command("authenticate", ""); } }
@@ -247,7 +251,7 @@ export component AppWindow inherits Window {
                 Rectangle { x: parent.width - 1px; width: 1px; background: DadoTheme.line; }
             }
             if root.panel == "vault" && root.show-organizer: Rectangle {
-                width:root.wide-layout ? (root.width<1270px ? 172px : 198px) : 222px;
+                width:root.wide-layout ? (root.width<1270px ? 190px : 207px) : 222px;
                 background:DadoTheme.panel;
                 VerticalLayout { padding:10px; spacing:6px;
                     HorizontalLayout { FieldLabel { text: root.es ? "Carpetas" : "Folders"; } Muted { text: "" + root.folders.length; horizontal-alignment: right; } }
@@ -255,7 +259,7 @@ export component AppWindow inherits Window {
                     HorizontalLayout { spacing: 4px; vertical-stretch: 1; scroll-list-0 := ListView { vertical-scrollbar-policy: always-off; horizontal-scrollbar-policy: always-off; min-height: 46px; vertical-stretch: 1;
                         for folder[i] in root.folders: FolderButton { width:scroll-list-0.visible-width; text: folder; count: i < root.folder-counts.length ? root.folder-counts[i] : ""; checked: root.view == "f:" + folder && root.panel == "vault"; clicked => { if !root.wide-layout { root.switch-organizer=false; } root.command("view", "f:" + folder); } }
                     } ScrollRail { content-size: scroll-list-0.content-height; viewport-size: scroll-list-0.visible-height; position <=> scroll-list-0.content-y; } }
-                    LineEdit { min-height: root.height < 670px ? 32px : 39px; text <=> root.folder-name; placeholder-text: root.es ? "Nombre de carpeta" : "Folder name"; enabled: !root.busy; }
+                    LineEdit { min-height: root.height < 670px ? 32px : 39px; text <=> root.folder-name; placeholder-text: root.es ? "Carpeta" : "Folder"; enabled: !root.busy; }
                     VerticalLayout { spacing: 4px;
                         Button { text: root.es ? "Añadir" : "Add"; icon: @image-url("icons/folder-plus.svg"); compact: true; enabled: !root.folder-name.is-empty; clicked => { root.command("folder-add", ""); } }
                         Button { text: root.es ? "Renombrar" : "Rename"; compact: true; enabled: root.view.starts-with("f:") && !root.folder-name.is-empty; clicked => { root.command("folder-rename", ""); } }
@@ -273,7 +277,7 @@ export component AppWindow inherits Window {
                 Rectangle { x:parent.width - 1px; width:1px; background:DadoTheme.line; }
             }
             if root.panel == "vault" && (root.wide-layout || !root.show-organizer): Rectangle {
-                width:root.width<1270px ? 235px : 275px;
+                width:root.width<1270px ? 264px : 292px;
                 background: DadoTheme.canvas;
                 VerticalLayout {
                     padding: 11px;
@@ -301,7 +305,7 @@ export component AppWindow inherits Window {
                     }
                     if root.rows.length > 0: HorizontalLayout { spacing: 4px; vertical-stretch: 1; scroll-list-1 := ListView { vertical-scrollbar-policy: always-off; horizontal-scrollbar-policy: always-off; vertical-stretch: 1;
                         for row[i] in root.rows: Rectangle {
-                            height: 66px;
+                            height: 58px;
                             private property <bool> active: root.selected-id == row.id || row.marked;
                             Rectangle {
                                 x: 1px; y: 2px; width: parent.width - 3px; height: parent.height - 4px;
@@ -311,8 +315,8 @@ export component AppWindow inherits Window {
                                 border-color: row-focus.has-focus ? DadoTheme.accent : DadoTheme.line;
                                 if parent.active: Rectangle { x: 0px; width: 3px; y: 8px; height: parent.height - 16px; border-radius: 2px; background: DadoTheme.accent; }
                                 HorizontalLayout {
-                                    padding: 10px; spacing: 10px;
-                                    EntryIcon { kind: row.kind; }
+                                    padding: 8px; spacing: 7px;
+                                    EntryIcon { kind: row.kind; width:30px; height:30px; }
                                     VerticalLayout { spacing: 3px; alignment: center;
                                         Text { text: row.title; font-size: 13px; font-weight: 600; color: DadoTheme.text; overflow: elide; }
                                         Text { text: row.subtitle; color: DadoTheme.muted; font-size: 12px; overflow: elide; }

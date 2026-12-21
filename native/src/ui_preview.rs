@@ -110,6 +110,7 @@ fn renders_native_screens() {
             marked: false,
         },
     ])));
+    ui.set_tag_options(ModelRc::new(VecModel::from(vec![SharedString::from("correo"),SharedString::from("personal")])));
     ui.set_page_text("1–5 / 5".into());
     render(&window, "03-vault-empty-dark", 1180, 760);
     // The global-in-window shortcut must focus the search field, not just toggle state.
