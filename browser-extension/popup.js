@@ -43,6 +43,9 @@ async function refresh(){
   if(status.save_login===true){
    currentSite=site;
    await updateAlerts(site);
+   await chrome.action.setBadgeText({tabId:site.id,text:''});
+   await chrome.action.setTitle({tabId:site.id,title:'DadoPass'});
+   void chrome.tabs.sendMessage(site.id,{type:'recheck'},{frameId:0}).catch(()=>{});
   }
   const {items}=await request('list',site.origin);
   if(!Array.isArray(items)||!items.length){message('no_matches');return}
@@ -128,7 +131,7 @@ $('reload').addEventListener('click',()=>void refresh());
 
 function pattern(site){return 'https://'+new URL(site.origin).hostname+'/*'}
 async function updateAlerts(site){
- const enabled=await chrome.permissions.contains({origins:[pattern(site)]});
+ const enabled=(await chrome.permissions.getAll()).origins?.includes(pattern(site))===true;
  $('alerts').hidden=false;
  $('toggleAlerts').textContent=tr(enabled?'disable_alerts':'enable_alerts');
  $('toggleAlerts').setAttribute('aria-pressed',String(enabled));
@@ -141,6 +144,7 @@ $('toggleAlerts').addEventListener('click',async()=>{
  lockUI(true);
  try{
   if(disable){
+   await chrome.tabs.sendMessage(site.id,{type:'disable'},{frameId:0}).catch(()=>{});
    await chrome.permissions.remove({origins});
    await chrome.runtime.sendMessage({type:'sync'});
   }else{

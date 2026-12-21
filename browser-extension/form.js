@@ -8,7 +8,10 @@ globalThis.dadoLoginForm = function loginForm(mode, origin, username='', passwor
  const passwords=()=>[...document.querySelectorAll('input[type="password"]')].filter(visible);
  const candidates=passwords().filter(i=>!submitted||i.form===submitted);
  const saving=mode==='capture'||mode==='eligible';
- const registration=saving && candidates.length===2 && candidates.every(i=>hints(i).includes('new-password'));
+ const registration=saving && candidates.length===2
+  && !candidates.some(i=>hints(i).includes('current-password'))
+  && (candidates.every(i=>hints(i).includes('new-password'))
+      || /confirm|repeat|repet|verify|again|bestätig/i.test(candidates[1].name+' '+candidates[1].id));
  if(!registration&&candidates.length!==1)return 'no_form';
  const pass=candidates[0],form=pass.form;
  const safeForm=()=>{

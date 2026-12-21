@@ -14,7 +14,11 @@
  }
  globalThis.dadoPrompt=check;
  void check();
- window.addEventListener('focus',()=>{if(!active)void check()});
+ chrome.runtime.onMessage.addListener(msg=>{
+  if(msg?.type==='disable'){revision++;active=false}
+  if(msg?.type==='recheck')void check();
+ });
+ window.addEventListener('focus',check);
  window.addEventListener('pageshow',check);
  document.addEventListener('submit',event=>{
   if(!active||!event.isTrusted||!navigator.userActivation.isActive||!chrome.runtime.id)return;

@@ -9,16 +9,16 @@
     "message": "Associa DadoPass"
   },
   "instructions": {
-    "message": "Copia questo ID in DadoPass → Impostazioni → Compilazione nel browser. Avvia l’associazione e incolla qui il codice."
+    "message": "Sblocca la cassaforte nell’app desktop."
   },
   "extensionId": {
-    "message": "ID estensione"
+    "message": "1. Copia l’ID dell’estensione"
   },
   "copy": {
-    "message": "Copia"
+    "message": "Copia ID"
   },
   "pairCode": {
-    "message": "Codice di associazione"
+    "message": "3. Incolla il codice temporaneo"
   },
   "connect": {
     "message": "Connetti"
@@ -63,7 +63,7 @@
     "message": "La scheda è cambiata. Riprova nella pagina di accesso."
   },
   "no_form": {
-    "message": "Nessun singolo campo password visibile."
+    "message": "Nessun modulo compatibile."
   },
   "unsafe_form": {
     "message": "Modulo non sicuro o ambiguo. Password non compilata."
@@ -112,5 +112,35 @@
   },
   "login_saved": {
     "message": "Nuovo accesso salvato nel tuo archivio DadoPass sbloccato."
+  },
+  "desktop_step": {
+    "message": "2. In DadoPass apri Browser, incolla l’ID e genera il codice."
+  },
+  "enable_alerts": {
+    "message": "Attiva gli avvisi su questo sito"
+  },
+  "disable_alerts": {
+    "message": "Disattiva gli avvisi su questo sito"
+  },
+  "alerts_on": {
+    "message": "Avvisi attivi."
+  },
+  "alerts_off": {
+    "message": "Avvisi disattivati."
+  },
+  "scope": {
+    "message": "DadoPass chiederà conferma quando invii un modulo di accesso o registrazione compatibile."
+  },
+  "denied": {
+    "message": "Permesso negato. Puoi salvare manualmente."
+  },
+  "reload_site": {
+    "message": "Ricarica la pagina e controlla i permessi."
+  },
+  "ask_save": {
+    "message": "Salvare questo accesso in DadoPass?"
+  },
+  "before_submit": {
+    "message": "Il sito non ha ancora confermato l’accesso. Annulla salta solo il salvataggio."
   }
 }

@@ -56,6 +56,11 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http
   await submit();assert.equal(prompts,3);assert.equal(saved.length,2);
   await tab.locator('form').evaluate(el=>{el.action='/';el.method='get'});
   await submit();assert.equal(prompts,3);assert.equal(saved.length,2);
+  await tab.locator('form').evaluate(el=>{el.method='post';el.action='/next';document.onsubmit=null});
+  await Promise.all([tab.waitForURL('https://demo.invalid/next'),tab.locator('button').click()]);
+  await tab.waitForTimeout(600);
+  assert.equal(saved.length,3);
+  assert.equal(prompts,4);
   console.log('Passed pairing, cancel, login, registration, cross-origin rejection and GET rejection');
  }finally{if(ctx)await ctx.close();server.close();fs.rmSync(dir,{recursive:true,force:true})}
 })().catch(err=>{console.error(err);process.exitCode=1});
